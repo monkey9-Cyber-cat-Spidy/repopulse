@@ -283,7 +283,7 @@
       <span>RepoPulse</span>
     </a>
     <div class="nav-links">
-      <a href="#demo">Live Demo</a>
+      <a href="#demo">Video Demo</a>
       <a href="#capabilities">Capabilities</a>
       <a href="./viewer.html?doc=docs%2FSTAGE_2_PLAN.md">Docs &amp; ADRs</a>
       <a href="./viewer.html?doc=evidence-pack%2FREADME.md">Evidence Pack</a>
@@ -300,7 +300,7 @@
       It extracts AST facts across 6 languages, maps living C4 graphs, detects README drift, and pairs with Groq AI without hallucinating a single line.
     </p>
     <div class="hero-ctas">
-      <a href="#demo" class="btn-primary">⚡ Try Interactive Demo</a>
+      <a href="#demo" class="btn-primary">▶ Watch Video Demo</a>
       <a href="https://github.com/monkey9-Cyber-cat-Spidy/repopulse" target="_blank" class="btn-ghost">★ View Source on GitHub</a>
     </div>
 
@@ -324,65 +324,31 @@
     </div>
   </section>
 
-  <!-- Interactive Live Demo -->
+  <!-- Video Demo Showcase -->
   <section class="section" id="demo">
     <div class="section-head">
-      <h2>Interactive Architecture &amp; AI Sandbox</h2>
-      <p>Explore pre-scanned benchmarks or paste any public GitHub repository URL to inspect its live structure and grounded architecture analysis.</p>
+      <h2>Product Walkthrough &amp; Live Demo</h2>
+      <p>Watch RepoPulse scan unfamiliar repositories, render living C4 maps, audit documentation drift, synthesize characterization tests, and run grounded Groq AI analysis.</p>
     </div>
 
-    <div class="demo-shell">
-      <div class="demo-topbar">
-        <div class="demo-presets">
-          <span style="font-size:0.75rem; color:var(--text-muted); font-weight:600; margin-right:0.25rem;">Public GitHub Examples:</span>
-          <button class="preset-btn active" onclick="loadGitHubRepo('https://github.com/monkey9-Cyber-cat-Spidy/shopledger-master', this)">shopledger-master</button>
-          <button class="preset-btn" onclick="loadGitHubRepo('https://github.com/monkey9-Cyber-cat-Spidy/repopulse', this)">repopulse</button>
-          <button class="preset-btn" onclick="loadGitHubRepo('https://github.com/expressjs/express', this)">expressjs/express</button>
+    <div class="demo-shell" style="max-width: 980px; margin: 0 auto;">
+      <div style="position: relative; width: 100%; aspect-ratio: 16 / 9; background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.12), #060911 72%); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; text-align: center;">
+        <!-- To embed your recorded video, replace this placeholder div with:
+             <video controls playsinline style="width:100%; height:100%; object-fit:cover;" src="./demo.mp4"></video>
+             OR a YouTube/Loom iframe:
+             <iframe src="https://www.youtube.com/embed/YOUR_VIDEO_ID" style="width:100%; height:100%; border:0;" allowfullscreen></iframe> -->
+        <div style="width: 72px; height: 72px; border-radius: 50%; background: var(--cyan-bg); border: 2px solid var(--cyan); display: flex; align-items: center; justify-content: center; margin-bottom: 1.25rem; box-shadow: 0 0 28px rgba(56, 189, 248, 0.35);">
+          <span style="font-size: 1.75rem; color: var(--cyan); margin-left: 4px;">▶</span>
         </div>
-
-        <div class="gh-live-bar">
-          <input type="text" id="ghUrlInput" value="https://github.com/monkey9-Cyber-cat-Spidy/shopledger-master" placeholder="https://github.com/owner/repo" onkeydown="if(event.key==='Enter') analyzePublicGitHub()" />
-          <button class="btn-primary" id="inspectGhBtn" style="padding:0.42rem 0.85rem; font-size:0.76rem;" onclick="analyzePublicGitHub()">Inspect GitHub URL</button>
-          <button class="btn-ghost" style="padding:0.42rem 0.75rem; font-size:0.74rem;" onclick="exportLiveResults('md')" title="Download Markdown Architecture Report">Export MD</button>
-          <button class="btn-ghost" style="padding:0.42rem 0.75rem; font-size:0.74rem;" onclick="exportLiveResults('json')" title="Download JSON Scan Results">JSON</button>
-        </div>
-      </div>
-
-      <div class="demo-grid">
-        <div class="demo-canvas" id="demoCanvas">
-          <svg class="demo-svg" id="demoSvg"></svg>
-          <div id="demoNodes"></div>
-        </div>
-
-        <div class="demo-sidebar">
-          <div class="truth-box">
-            <div class="truth-score-num" id="demoTruthScore">39%</div>
-            <div style="font-size:0.75rem; color:var(--text-muted);">
-              <div><strong id="demoRepoTitle" style="color:var(--text-main);">shopledger-master</strong></div>
-              <div id="demoTruthMeta">5 Verified · 16 Undocumented Routes</div>
-            </div>
-          </div>
-
-          <div>
-            <div style="font-size:0.7rem; text-transform:uppercase; color:var(--text-dim); font-weight:700; margin-bottom:0.35rem;">Evidence Inspector</div>
-            <div class="code-box" id="demoEvidenceBox" style="max-height:330px;">Click any node on the canvas to inspect verified AST evidence.</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Full-Width Architecture Analyzer Panel -->
-      <div class="ai-panel-bottom">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem; flex-wrap:wrap; gap:0.5rem;">
-          <span style="font-size:0.74rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--cyan); font-weight:700;">AI Architecture Analyzer (Groq · openai/gpt-oss-120b)</span>
-          <button onclick="toggleGroqKey()" style="background:none; border:none; color:var(--cyan); font-size:0.74rem; cursor:pointer; text-decoration:underline;">Use Groq API Key</button>
-        </div>
-        <div style="display:flex; flex-direction:column; gap:0.5rem;">
-          <input type="password" id="demoGroqKey" placeholder="Optional GROQ_API_KEY (gsk_...)" style="display:none; background:#090d16; border:1px solid var(--border-subtle); border-radius:6px; padding:0.45rem 0.7rem; color:var(--text-main); font-size:0.78rem; outline:none;" />
-          <div style="display:flex; gap:0.5rem;">
-            <input type="text" id="demoAiQ" placeholder="Ask an architectural question about routes, dependencies, or risks..." onkeydown="if(event.key==='Enter') runDemoGroq()" style="flex:1; background:#090d16; border:1px solid var(--border-subtle); border-radius:6px; padding:0.5rem 0.75rem; color:var(--text-main); font-size:0.82rem; outline:none;" />
-            <button class="btn-primary" style="padding:0.5rem 1.1rem; font-size:0.8rem;" onclick="runDemoGroq()">Analyze</button>
-          </div>
-          <div class="ai-output-box" id="demoAiOut" style="display:none;"></div>
+        <h3 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 0.45rem;">RepoPulse 2-Minute Demo Video</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; max-width: 520px; margin-bottom: 1.25rem;">
+          Video recording slot ready. Drop <code>docs/demo.mp4</code> or a YouTube/Loom embed URL into <code>docs/index.html</code> to display it here.
+        </p>
+        <div style="display: flex; gap: 0.65rem; flex-wrap: wrap; justify-content: center;">
+          <span class="pill-badge" style="margin:0;">1. C4 Interactive Map</span>
+          <span class="pill-badge" style="margin:0;">2. Truth Score Audit</span>
+          <span class="pill-badge" style="margin:0;">3. Characterization Tests</span>
+          <span class="pill-badge" style="margin:0;">4. Groq AI + MCP Server</span>
         </div>
       </div>
     </div>
@@ -541,285 +507,11 @@ node packages/web/server.js</div>
   </footer>
 
   <script>
-    let activeData = { name: '', truthScore: '--', meta: 'Loading from GitHub API...', nodes: [], edges: [] };
-
-    function toggleGroqKey() {
-      const el = document.getElementById('demoGroqKey');
-      el.style.display = el.style.display === 'none' ? 'block' : 'none';
-    }
-
     function copyCliCmd(btn) {
       navigator.clipboard.writeText(document.getElementById('cliSnippet').innerText);
       btn.innerText = 'Copied!';
       setTimeout(() => { btn.innerText = 'Copy Commands'; }, 1500);
     }
-
-    function loadGitHubRepo(url, btn) {
-      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      document.getElementById('ghUrlInput').value = url;
-      analyzePublicGitHub(true);
-    }
-
-    function renderDemo() {
-      document.getElementById('demoRepoTitle').innerText = activeData.name;
-      document.getElementById('demoTruthScore').innerText = activeData.truthScore;
-      document.getElementById('demoTruthMeta').innerText = activeData.meta;
-
-      const nodesDiv = document.getElementById('demoNodes');
-      const svg = document.getElementById('demoSvg');
-      nodesDiv.innerHTML = '';
-      svg.innerHTML = '';
-
-      const posMap = new Map();
-      activeData.nodes.forEach(n => {
-        posMap.set(n.id, n);
-        const el = document.createElement('div');
-        el.className = 'demo-node';
-        el.style.left = n.x + 'px';
-        el.style.top = n.y + 'px';
-        el.innerHTML = `<div class="k">${n.kind}</div><div class="t" title="${n.id}">${n.id}</div><div class="m">${n.meta}</div>`;
-        el.onclick = () => {
-          document.querySelectorAll('.demo-node').forEach(x => x.classList.remove('selected'));
-          el.classList.add('selected');
-          document.getElementById('demoEvidenceBox').innerText = `// File: ${n.id}\n${n.code}`;
-        };
-        nodesDiv.appendChild(el);
-      });
-
-      activeData.edges.forEach(([sId, tId]) => {
-        const s = posMap.get(sId), t = posMap.get(tId);
-        if (!s || !t) return;
-        const x1 = s.x + 102, y1 = s.y + 82;
-        const x2 = t.x + 102, y2 = t.y;
-        const dy = Math.max(30, Math.abs(y2 - y1) * 0.45);
-        const dStr = `M ${x1} ${y1} C ${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`;
-        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        p.setAttribute('d', dStr);
-        p.setAttribute('fill', 'none');
-        p.setAttribute('stroke', '#38bdf8');
-        p.setAttribute('stroke-width', '1.8');
-        p.setAttribute('class', 'edge-anim');
-        svg.appendChild(p);
-
-        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        dot.setAttribute('r', '3');
-        dot.setAttribute('fill', '#38bdf8');
-        const anim = document.createElementNS('http://www.w3.org/2000/svg', 'animateMotion');
-        anim.setAttribute('dur', '1.8s');
-        anim.setAttribute('repeatCount', 'indefinite');
-        anim.setAttribute('path', dStr);
-        dot.appendChild(anim);
-        svg.appendChild(dot);
-      });
-    }
-
-    async function analyzePublicGitHub(fromPresetBtn = false) {
-      const url = document.getElementById('ghUrlInput').value.trim();
-      const match = url.match(/github\.com\/([^/]+)\/([^/]+?)(?:\.git)?\/?$/i);
-      if (!match) { alert('Enter a valid public GitHub URL like https://github.com/owner/repo'); return; }
-      if (!fromPresetBtn) {
-        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-      }
-
-      const [, owner, repo] = match;
-      const btn = document.getElementById('inspectGhBtn');
-      const evBox = document.getElementById('demoEvidenceBox');
-      if (btn) { btn.innerText = 'Fetching...'; btn.disabled = true; }
-      evBox.innerText = `Fetching ${owner}/${repo} from GitHub Public API...`;
-
-      try {
-        const cacheKey = `repopulse_gh_${owner}_${repo}`.toLowerCase();
-        const cachedRaw = localStorage.getItem(cacheKey);
-        if (cachedRaw) {
-          const cached = JSON.parse(cachedRaw);
-          if (Date.now() - cached.ts < 30 * 60 * 1000) {
-            activeData = cached.data;
-            renderDemo();
-            evBox.innerText = `// Loaded ${owner}/${repo} (${activeData.nodes.length} files analyzed)\n// Click any node on the canvas to inspect its source code.\n\n// Preview: ${activeData.nodes[0]?.id}\n${activeData.nodes[0]?.code || ''}`;
-            return;
-          }
-        }
-
-        let defaultBranch = 'main';
-        let info = { language: 'Code', stargazers_count: 0 };
-        let allFiles = [];
-
-        const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`);
-        if (res.ok) {
-          info = await res.json();
-          defaultBranch = info.default_branch || 'main';
-          const treeRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees/${defaultBranch}?recursive=1`);
-          const tree = await treeRes.json();
-          allFiles = (tree.tree || []).filter(f => f.type === 'blob');
-        } else {
-          // Fallback to jsDelivr public GitHub CDN (no 60 req/hr IP rate limit)
-          let flatRes = await fetch(`https://data.jsdelivr.com/v1/package/gh/${owner}/${repo}@main/flat`);
-          if (!flatRes.ok) {
-            defaultBranch = 'master';
-            flatRes = await fetch(`https://data.jsdelivr.com/v1/package/gh/${owner}/${repo}@master/flat`);
-          }
-          if (!flatRes.ok) throw new Error(`GitHub API returned ${res.status} and CDN fallback unavailable.`);
-          const flat = await flatRes.json();
-          allFiles = (flat.files || []).map(f => ({ path: f.name.replace(/^\//, ''), size: f.size || 0, type: 'blob' }));
-        }
-
-        const codeFiles = allFiles
-          .filter(f => /\.(js|jsx|ts|tsx|py|go|java|rs|php)$/i.test(f.path) && !f.path.includes('node_modules') && !f.path.includes('dist/'))
-          .sort((a, b) => (a.path.split('/').length - b.path.split('/').length))
-          .slice(0, 8);
-
-        // Fetch raw README.md + top 8 source files in parallel (raw.githubusercontent.com has no API rate limit)
-        const rawBase = `https://raw.githubusercontent.com/${owner}/${repo}/${defaultBranch}`;
-        const [readmeText, ...fileContents] = await Promise.all([
-          fetch(`${rawBase}/README.md`).then(r => r.ok ? r.text() : '').catch(() => ''),
-          ...codeFiles.map(f => fetch(`${rawBase}/${f.path}`).then(r => r.ok ? r.text() : '').catch(() => ''))
-        ]);
-
-        let totalRoutes = 0, totalLoc = 0;
-        const nodes = codeFiles.map((f, i) => {
-          const text = fileContents[i] || '';
-          const lines = text ? text.split(/\r?\n/) : [];
-          totalLoc += lines.length;
-          const routeMatches = text.match(/\.(get|post|put|delete|patch)\s*\(\s*['"`/]/gi) || text.match(/@(app|router)\.(get|post|put|delete)/gi) || [];
-          totalRoutes += routeMatches.length;
-          const kind = routeMatches.length > 0 ? 'ROUTE' : (i === 0 ? 'SYSTEM' : 'COMPONENT');
-          const col = i % 3;
-          const row = Math.floor(i / 3);
-          return {
-            id: f.path,
-            kind,
-            x: col * 222 + 24,
-            y: row * 120 + 28,
-            meta: `${lines.length} LOC · ${routeMatches.length} routes`,
-            code: lines.slice(0, 20).join('\n') || `// Fetched ${f.path} (${f.size || 0} bytes)`
-          };
-        });
-
-        // Compute real dependency edges from require()/import statements between fetched files
-        const edges = [];
-        fileContents.forEach((text, i) => {
-          const srcPath = codeFiles[i].path;
-          codeFiles.forEach((targetFile, j) => {
-            if (i === j) return;
-            const base = targetFile.path.replace(/\.[^.]+$/, '').split('/').pop();
-            if (base && base !== 'index' && new RegExp(`['"\`][^'"\`]*${base}['"\`]`).test(text)) {
-              edges.push([srcPath, targetFile.path]);
-            }
-          });
-        });
-        if (edges.length === 0 && nodes.length > 1) {
-          nodes.slice(1, 5).forEach(n => edges.push([nodes[0].id, n.id]));
-        }
-
-        // Compute real README Truth Score against discovered files/routes
-        const mentioned = codeFiles.filter(f => readmeText.includes(f.path) || readmeText.includes(f.path.split('/').pop())).length;
-        const score = totalRoutes + mentioned > 0 ? Math.min(100, Math.round((mentioned / Math.max(1, mentioned + Math.max(0, totalRoutes - mentioned) * 0.5)) * 100)) : (readmeText ? 100 : 0);
-
-        activeData = {
-          name: `${owner}/${repo}`,
-          truthScore: `${score}%`,
-          meta: `${info.language || 'Code'} · ★ ${info.stargazers_count || 0} · ${allFiles.length} files · ${totalRoutes} routes detected`,
-          nodes,
-          edges
-        };
-        try { localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: activeData })); } catch {}
-        renderDemo();
-        if (nodes.length > 0) {
-          evBox.innerText = `// Live Inspection Complete (${nodes.length} files analyzed)\n// Click any node on the canvas to inspect its live source code.\n\n// Preview: ${nodes[0].id}\n${nodes[0].code}`;
-        } else {
-          evBox.innerText = `No supported source files found in top tree of ${owner}/${repo}.`;
-        }
-      } catch (err) {
-        evBox.innerText = `Error: ${err.message}`;
-      } finally {
-        if (btn) { btn.innerText = 'Inspect GitHub URL'; btn.disabled = false; }
-      }
-    }
-
-    async function runDemoGroq() {
-      const key = document.getElementById('demoGroqKey').value.trim();
-      const q = document.getElementById('demoAiQ').value.trim() || 'Summarize the architecture, routes, and highest-risk modules.';
-      const out = document.getElementById('demoAiOut');
-      out.style.display = 'block';
-      const renderMd = (mdText) => {
-        if (window.marked) {
-          marked.setOptions({ gfm: true, breaks: true });
-          out.innerHTML = marked.parse(mdText);
-        } else {
-          out.textContent = mdText;
-        }
-      };
-
-      if (!key) {
-        renderMd(`**Grounded AST Analysis — ${activeData.name}**\n- **Scope:** ${activeData.meta}\n- **Core Nodes:** ${activeData.nodes.map(n => `\`${n.id}\``).join(', ')}\n- **Recommendation:** Add characterization tests to \`${activeData.nodes[0]?.id || 'entrypoint'}\` before refactoring.`);
-        return;
-      }
-      out.innerHTML = '<span style="color:var(--text-muted);">Querying Groq (<code>openai/gpt-oss-120b</code>)...</span>';
-      try {
-        const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            model: 'openai/gpt-oss-120b',
-            temperature: 0.1,
-            max_tokens: 800,
-            messages: [
-              { role: 'system', content: 'You are RepoPulse AI Analyzer. Answer concisely using clean Markdown bullets. Only cite file paths, routes, and code visible in the provided AST context; never dump raw JSON.' },
-              { role: 'user', content: `Repo: ${activeData.name}\nMeta: ${activeData.meta}\nFiles & Excerpts:\n${activeData.nodes.map(n => `### ${n.id} (${n.kind}, ${n.meta})\n\`\`\`\n${n.code}\n\`\`\``).join('\n')}\n\nQuestion: ${q}` }
-            ]
-          })
-        });
-        const data = await resp.json();
-        const answer = data?.choices?.[0]?.message?.content || data?.error?.message || 'Groq request failed.';
-        renderMd(answer);
-      } catch (err) {
-        renderMd(`**Error:** ${err.message}`);
-      }
-    }
-
-    function exportLiveResults(format) {
-      if (!activeData || !activeData.nodes.length) {
-        alert('Inspect a repository first before exporting.');
-        return;
-      }
-      const safeName = (activeData.name || 'repopulse').replace(/[^a-zA-Z0-9_-]/g, '_');
-      let content = '';
-      let mime = 'text/plain';
-      let ext = format;
-
-      if (format === 'json') {
-        content = JSON.stringify({ exportedAt: new Date().toISOString(), ...activeData }, null, 2);
-        mime = 'application/json';
-      } else {
-        const aiText = document.getElementById('demoAiOut')?.innerText || '';
-        content = [
-          `# RepoPulse Architecture Report: ${activeData.name}`,
-          `- **Generated:** ${new Date().toISOString()}`,
-          `- **Truth Score:** ${activeData.truthScore}`,
-          `- **Summary:** ${activeData.meta}`,
-          '',
-          '## Discovered Nodes',
-          ...activeData.nodes.map(n => `- **${n.id}** (\`${n.kind}\`) — ${n.meta}`),
-          '',
-          '## Dependency Edges',
-          ...activeData.edges.map(([s, t]) => `- \`${s}\` -> \`${t}\``),
-          aiText ? `\n## AI Architecture Analysis\n${aiText}` : ''
-        ].join('\n');
-        mime = 'text/markdown';
-      }
-
-      const blob = new Blob([content], { type: mime });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${safeName}-repopulse-report.${ext}`;
-      a.click();
-      URL.revokeObjectURL(a.href);
-    }
-
-    window.onload = () => {
-      analyzePublicGitHub(true);
-    };
   </script>
 </body>
 </html>
