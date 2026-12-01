@@ -283,14 +283,15 @@
     <div class="demo-shell">
       <div class="demo-topbar">
         <div class="demo-presets">
-          <button class="preset-btn active" onclick="loadPreset('shopledger', this)">ShopLedger (JS/Express)</button>
-          <button class="preset-btn" onclick="loadPreset('enterprise', this)">Enterprise SaaS (92k LOC)</button>
-          <button class="preset-btn" onclick="loadPreset('fastapi', this)">FastAPI Service (Python)</button>
+          <span style="font-size:0.75rem; color:var(--text-muted); font-weight:600; margin-right:0.25rem;">Public GitHub Examples:</span>
+          <button class="preset-btn active" onclick="loadGitHubRepo('https://github.com/monkey9-Cyber-cat-Spidy/shopledger-master', this)">shopledger-master</button>
+          <button class="preset-btn" onclick="loadGitHubRepo('https://github.com/monkey9-Cyber-cat-Spidy/repopulse', this)">repopulse</button>
+          <button class="preset-btn" onclick="loadGitHubRepo('https://github.com/expressjs/express', this)">expressjs/express</button>
         </div>
 
         <div class="gh-live-bar">
-          <input type="text" id="ghUrlInput" placeholder="https://github.com/owner/repo" />
-          <button class="btn-primary" style="padding:0.42rem 0.85rem; font-size:0.76rem;" onclick="analyzePublicGitHub()">Inspect GitHub URL</button>
+          <input type="text" id="ghUrlInput" value="https://github.com/monkey9-Cyber-cat-Spidy/shopledger-master" placeholder="https://github.com/owner/repo" onkeydown="if(event.key==='Enter') analyzePublicGitHub()" />
+          <button class="btn-primary" id="inspectGhBtn" style="padding:0.42rem 0.85rem; font-size:0.76rem;" onclick="analyzePublicGitHub()">Inspect GitHub URL</button>
         </div>
       </div>
 
@@ -393,58 +394,7 @@ node packages/web/server.js</div>
   </footer>
 
   <script>
-    const PRESETS = {
-      shopledger: {
-        name: 'shopledger-master',
-        truthScore: '39%',
-        meta: '20 files · 2,315 LOC · 22 routes · 5 Verified · 16 Undocumented',
-        nodes: [
-          { id: 'server.js', kind: 'ROUTE', x: 180, y: 30, meta: '41 LOC · Entrypoint', code: "app.use('/api/orders', ordersRouter);\napp.get('/api/orders/:id/invoice', renderInvoice);" },
-          { id: 'routes/orders.js', kind: 'ROUTE', x: 40, y: 165, meta: '130 LOC · 5 Routes', code: "router.post('/orders', createOrder);\nrouter.post('/orders/:id/cancel', cancelOrder);" },
-          { id: 'routes/customers.js', kind: 'ROUTE', x: 320, y: 165, meta: '43 LOC · Khata API', code: "router.post('/customers/:id/settle', settleKhata);" },
-          { id: 'lib/invoice.js', kind: 'COMPONENT', x: 40, y: 310, meta: '125 LOC · GST Engine', code: "// Ticket 1 Fix: Delegated to pricing.computeTotals()\nconst totals = pricing.computeTotals(order.items, order.coupon);" },
-          { id: 'lib/ledger.js', kind: 'COMPONENT', x: 320, y: 310, meta: '88 LOC · Khata Math', code: "// Ticket 2 Fix: Enforced Number(amount)\nbalance += Number(settlement.amount);" }
-        ],
-        edges: [
-          ['server.js', 'routes/orders.js'],
-          ['server.js', 'routes/customers.js'],
-          ['routes/orders.js', 'lib/invoice.js'],
-          ['routes/customers.js', 'lib/ledger.js']
-        ]
-      },
-      enterprise: {
-        name: 'Enterprise SaaS App (Production)',
-        truthScore: '14%',
-        meta: '352 files · 92,513 LOC · 1,016 routes · 18 Env Vars',
-        nodes: [
-          { id: 'server/server.js', kind: 'ROUTE', x: 180, y: 30, meta: 'Entrypoint · Express', code: "app.use('/api/google', googleRoutes);\napp.use('/api/reports', reportRoutes);" },
-          { id: 'server/google-routes.js', kind: 'ROUTE', x: 40, y: 175, meta: 'OAuth & GBP APIs', code: "router.get('/locations', requireAuth, listLocations);" },
-          { id: 'server/report-routes.js', kind: 'ROUTE', x: 320, y: 175, meta: 'PDF & Audit Reports', code: "router.post('/audit/run', runSiteAudit);" },
-          { id: 'server/site-audit.js', kind: 'COMPONENT', x: 180, y: 320, meta: 'Crawler & Scoring', code: "export async function runSiteAudit(url) { ... }" }
-        ],
-        edges: [
-          ['server/server.js', 'server/google-routes.js'],
-          ['server/server.js', 'server/report-routes.js'],
-          ['server/report-routes.js', 'server/site-audit.js']
-        ]
-      },
-      fastapi: {
-        name: 'orders-microservice (Python)',
-        truthScore: '82%',
-        meta: '14 files · 1,420 LOC · PYTHON · FastAPI + Pydantic',
-        nodes: [
-          { id: 'main.py', kind: 'ROUTE', x: 180, y: 30, meta: 'FastAPI Entrypoint', code: '@app.get("/api/orders")\nasync def list_orders():\n    return service.fetch_all()' },
-          { id: 'models/order.py', kind: 'MODEL', x: 40, y: 185, meta: 'Pydantic BaseModel', code: 'class Order(BaseModel):\n    id: int\n    total: float' },
-          { id: 'services/billing.py', kind: 'COMPONENT', x: 320, y: 185, meta: 'Python · os.getenv', code: 'STRIPE_KEY = os.getenv("STRIPE_SECRET")' }
-        ],
-        edges: [
-          ['main.py', 'models/order.py'],
-          ['main.py', 'services/billing.py']
-        ]
-      }
-    };
-
-    let activeData = PRESETS.shopledger;
+    let activeData = { name: '', truthScore: '--', meta: 'Loading from GitHub API...', nodes: [], edges: [] };
 
     function toggleGroqKey() {
       const el = document.getElementById('demoGroqKey');
@@ -452,17 +402,16 @@ node packages/web/server.js</div>
     }
 
     function copyCliCmd(btn) {
-      const text = document.getElementById('cliSnippet').innerText;
-      navigator.clipboard.writeText(text);
+      navigator.clipboard.writeText(document.getElementById('cliSnippet').innerText);
       btn.innerText = 'Copied!';
       setTimeout(() => { btn.innerText = 'Copy Commands'; }, 1500);
     }
 
-    function loadPreset(key, btn) {
+    function loadGitHubRepo(url, btn) {
       document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
-      activeData = PRESETS[key];
-      renderDemo();
+      document.getElementById('ghUrlInput').value = url;
+      analyzePublicGitHub(true);
     }
 
     function renderDemo() {
@@ -482,7 +431,7 @@ node packages/web/server.js</div>
         el.className = 'demo-node';
         el.style.left = n.x + 'px';
         el.style.top = n.y + 'px';
-        el.innerHTML = `<div class="k">${n.kind}</div><div class="t">${n.id}</div><div class="m">${n.meta}</div>`;
+        el.innerHTML = `<div class="k">${n.kind}</div><div class="t" title="${n.id}">${n.id}</div><div class="m">${n.meta}</div>`;
         el.onclick = () => {
           document.querySelectorAll('.demo-node').forEach(x => x.classList.remove('selected'));
           el.classList.add('selected');
@@ -496,7 +445,8 @@ node packages/web/server.js</div>
         if (!s || !t) return;
         const x1 = s.x + 107, y1 = s.y + 82;
         const x2 = t.x + 107, y2 = t.y;
-        const dStr = `M ${x1} ${y1} C ${x1} ${y1 + 40}, ${x2} ${y2 - 40}, ${x2} ${y2}`;
+        const dy = Math.max(30, Math.abs(y2 - y1) * 0.45);
+        const dStr = `M ${x1} ${y1} C ${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`;
         const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         p.setAttribute('d', dStr);
         p.setAttribute('fill', 'none');
@@ -517,34 +467,98 @@ node packages/web/server.js</div>
       });
     }
 
-    async function analyzePublicGitHub() {
+    async function analyzePublicGitHub(fromPresetBtn = false) {
       const url = document.getElementById('ghUrlInput').value.trim();
       const match = url.match(/github\.com\/([^/]+)\/([^/]+?)(?:\.git)?\/?$/i);
       if (!match) { alert('Enter a valid public GitHub URL like https://github.com/owner/repo'); return; }
-      const [, owner, repo] = match;
-      document.getElementById('demoEvidenceBox').innerText = `Fetching ${owner}/${repo} tree from GitHub API...`;
-      const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`);
-      if (!res.ok) { alert('Could not fetch public GitHub repo (check URL or rate limit).'); return; }
-      const info = await res.json();
-      const treeRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees/${info.default_branch}?recursive=1`);
-      const tree = await treeRes.json();
-      const codeFiles = (tree.tree || []).filter(f => /\.(js|ts|py|go|java|rs|php)$/i.test(f.path)).slice(0, 8);
+      if (!fromPresetBtn) {
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      }
 
-      activeData = {
-        name: `${owner}/${repo}`,
-        truthScore: 'LIVE',
-        meta: `${info.language || 'Multi-Lang'} · ★ ${info.stargazers_count} · ${codeFiles.length}+ source files`,
-        nodes: codeFiles.map((f, i) => ({
-          id: f.path,
-          kind: i === 0 ? 'SYSTEM' : 'COMPONENT',
-          x: (i % 2) * 260 + 40,
-          y: Math.floor(i / 2) * 115 + 30,
-          meta: `${f.size || 0} bytes`,
-          code: `// Live GitHub file: https://github.com/${owner}/${repo}/blob/${info.default_branch}/${f.path}`
-        })),
-        edges: codeFiles.slice(1).map(f => [codeFiles[0].path, f.path])
-      };
-      renderDemo();
+      const [, owner, repo] = match;
+      const btn = document.getElementById('inspectGhBtn');
+      const evBox = document.getElementById('demoEvidenceBox');
+      if (btn) { btn.innerText = 'Fetching...'; btn.disabled = true; }
+      evBox.innerText = `Fetching ${owner}/${repo} from GitHub Public API...`;
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`);
+        if (!res.ok) throw new Error(`GitHub API returned ${res.status} (check repo visibility or rate limit).`);
+        const info = await res.json();
+
+        const treeRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees/${info.default_branch}?recursive=1`);
+        const tree = await treeRes.json();
+        const allFiles = (tree.tree || []).filter(f => f.type === 'blob');
+        const codeFiles = allFiles
+          .filter(f => /\.(js|jsx|ts|tsx|py|go|java|rs|php)$/i.test(f.path) && !f.path.includes('node_modules') && !f.path.includes('dist/'))
+          .sort((a, b) => (a.path.split('/').length - b.path.split('/').length))
+          .slice(0, 8);
+
+        // Fetch raw README.md + top 8 source files in parallel from raw.githubusercontent.com
+        const rawBase = `https://raw.githubusercontent.com/${owner}/${repo}/${info.default_branch}`;
+        const [readmeText, ...fileContents] = await Promise.all([
+          fetch(`${rawBase}/README.md`).then(r => r.ok ? r.text() : '').catch(() => ''),
+          ...codeFiles.map(f => fetch(`${rawBase}/${f.path}`).then(r => r.ok ? r.text() : '').catch(() => ''))
+        ]);
+
+        let totalRoutes = 0, totalLoc = 0;
+        const nodes = codeFiles.map((f, i) => {
+          const text = fileContents[i] || '';
+          const lines = text ? text.split(/\r?\n/) : [];
+          totalLoc += lines.length;
+          const routeMatches = text.match(/\.(get|post|put|delete|patch)\s*\(\s*['"`/]/gi) || text.match(/@(app|router)\.(get|post|put|delete)/gi) || [];
+          totalRoutes += routeMatches.length;
+          const kind = routeMatches.length > 0 ? 'ROUTE' : (i === 0 ? 'SYSTEM' : 'COMPONENT');
+          const col = i % 3;
+          const row = Math.floor(i / 3);
+          return {
+            id: f.path,
+            kind,
+            x: col * 245 + 35,
+            y: row * 125 + 30,
+            meta: `${lines.length} LOC · ${routeMatches.length} routes`,
+            code: lines.slice(0, 20).join('\n') || `// Fetched ${f.path} (${f.size || 0} bytes)`
+          };
+        });
+
+        // Compute real dependency edges from require()/import statements between fetched files
+        const edges = [];
+        fileContents.forEach((text, i) => {
+          const srcPath = codeFiles[i].path;
+          codeFiles.forEach((targetFile, j) => {
+            if (i === j) return;
+            const base = targetFile.path.replace(/\.[^.]+$/, '').split('/').pop();
+            if (base && base !== 'index' && new RegExp(`['"\`][^'"\`]*${base}['"\`]`).test(text)) {
+              edges.push([srcPath, targetFile.path]);
+            }
+          });
+        });
+        if (edges.length === 0 && nodes.length > 1) {
+          nodes.slice(1, 5).forEach(n => edges.push([nodes[0].id, n.id]));
+        }
+
+        // Compute real README Truth Score against discovered files/routes
+        const mentioned = codeFiles.filter(f => readmeText.includes(f.path) || readmeText.includes(f.path.split('/').pop())).length;
+        const score = totalRoutes + mentioned > 0 ? Math.min(100, Math.round((mentioned / Math.max(1, mentioned + Math.max(0, totalRoutes - mentioned) * 0.5)) * 100)) : (readmeText ? 100 : 0);
+
+        activeData = {
+          name: `${owner}/${repo}`,
+          truthScore: `${score}%`,
+          meta: `${info.language || 'Code'} · ★ ${info.stargazers_count} · ${allFiles.length} files · ${totalRoutes} routes detected`,
+          nodes,
+          edges
+        };
+        renderDemo();
+        if (nodes.length > 0) {
+          evBox.innerText = `// Live GitHub API Inspection Complete (${nodes.length} files analyzed)\n// Click any node on the canvas to inspect its live source code.\n\n// Preview: ${nodes[0].id}\n${nodes[0].code}`;
+        } else {
+          evBox.innerText = `No supported source files found in top tree of ${owner}/${repo}.`;
+        }
+      } catch (err) {
+        evBox.innerText = `Error: ${err.message}`;
+      } finally {
+        if (btn) { btn.innerText = 'Inspect GitHub URL'; btn.disabled = false; }
+      }
     }
 
     async function runDemoGroq() {
@@ -565,7 +579,7 @@ node packages/web/server.js</div>
           temperature: 0.1,
           messages: [
             { role: 'system', content: 'You are RepoPulse AI Analyzer. Only cite nodes and snippets from the provided AST summary.' },
-            { role: 'user', content: `Repo: ${activeData.name}\nMeta: ${activeData.meta}\nNodes: ${JSON.stringify(activeData.nodes)}\nQuestion: ${q}` }
+            { role: 'user', content: `Repo: ${activeData.name}\nMeta: ${activeData.meta}\nNodes: ${JSON.stringify(activeData.nodes.map(n => ({ id: n.id, kind: n.kind, meta: n.meta })))}\nQuestion: ${q}` }
           ]
         })
       });
@@ -573,7 +587,7 @@ node packages/web/server.js</div>
       out.innerText = data?.choices?.[0]?.message?.content || data?.error?.message || 'Groq request failed.';
     }
 
-    window.onload = renderDemo;
+    window.onload = () => analyzePublicGitHub(true);
   </script>
 </body>
 </html>
