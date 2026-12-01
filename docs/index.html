@@ -266,8 +266,8 @@
     <div class="nav-links">
       <a href="#demo">Live Demo</a>
       <a href="#capabilities">Capabilities</a>
-      <a href="#documentation">Docs &amp; ADRs</a>
-      <a href="#evidence-pack">Evidence Pack</a>
+      <a href="./viewer.html?doc=docs%2FSTAGE_2_PLAN.md">Docs &amp; ADRs</a>
+      <a href="./viewer.html?doc=evidence-pack%2FREADME.md">Evidence Pack</a>
       <a href="#cli">CLI &amp; MCP</a>
       <a href="https://github.com/monkey9-Cyber-cat-Spidy/repopulse" target="_blank" class="btn-primary">GitHub Repo</a>
     </div>
@@ -400,48 +400,93 @@
   <section class="section" id="documentation">
     <div class="section-head">
       <h2>Project Architecture Docs &amp; ADRs</h2>
-      <p>Complete system specification, Prisma schema, AST pipelines, and all 5 Architecture Decision Records from <code>docs/</code>.</p>
+      <p>Click any document to open the full formatted reader page from <code>docs/</code>.</p>
     </div>
-    <div class="doc-viewer-shell">
-      <div class="doc-tabs" id="docsTabBar">
-        <button class="doc-tab-btn active" onclick="loadDocFile('docs/STAGE_2_PLAN.md', this)">Architecture Plan</button>
-        <button class="doc-tab-btn" onclick="loadDocFile('docs/adr/001-hybrid-ast-and-symbol-resolution.md', this)">ADR 001: Hybrid AST</button>
-        <button class="doc-tab-btn" onclick="loadDocFile('docs/adr/002-dual-mode-persistence-sqlite-postgres.md', this)">ADR 002: SQLite / PG</button>
-        <button class="doc-tab-btn" onclick="loadDocFile('docs/adr/003-c4-graphology-data-model.md', this)">ADR 003: C4 Graphology</button>
-        <button class="doc-tab-btn" onclick="loadDocFile('docs/adr/004-evidence-before-intelligence-protocol.md', this)">ADR 004: Grounding</button>
-        <button class="doc-tab-btn" onclick="loadDocFile('docs/adr/005-sandboxed-static-analysis-security.md', this)">ADR 005: Security</button>
-        <button class="doc-tab-btn" onclick="loadDocFile('AGENTS.md', this)">AGENTS.md</button>
-      </div>
-      <div class="doc-viewer-meta">
-        <span id="docFileLabel">docs/STAGE_2_PLAN.md</span>
-        <a id="docGitHubLink" href="https://github.com/monkey9-Cyber-cat-Spidy/repopulse/blob/main/docs/STAGE_2_PLAN.md" target="_blank">Open in GitHub ↗</a>
-      </div>
-      <div class="doc-viewer-body" id="docFileBody">Loading documentation from GitHub...</div>
+    <div class="features-grid">
+      <a class="feature-card" style="text-decoration:none; display:block;" href="./viewer.html?doc=docs%2FSTAGE_2_PLAN.md">
+        <div class="feat-icon">PLAN</div>
+        <h3>Stage 2 Architecture Plan</h3>
+        <p>Prisma schema, Babel AST visitor pipeline, C4 multigraph model, MCP server tools, and security boundaries.</p>
+      </a>
+      <a class="feature-card" style="text-decoration:none; display:block;" href="./viewer.html?doc=docs%2Fadr%2F001-hybrid-ast-and-symbol-resolution.md">
+        <div class="feat-icon">001</div>
+        <h3>ADR 001: Hybrid AST Parsing</h3>
+        <p>Fault-tolerant Babel AST traversal and path alias resolution across JS/TS without native binary issues.</p>
+      </a>
+      <a class="feature-card" style="text-decoration:none; display:block;" href="./viewer.html?doc=docs%2Fadr%2F002-dual-mode-persistence-sqlite-postgres.md">
+        <div class="feat-icon">002</div>
+        <h3>ADR 002: SQLite &amp; PostgreSQL</h3>
+        <p>Zero-config local SQLite persistence for CLI runs with seamless PostgreSQL scaling via Prisma.</p>
+      </a>
+      <a class="feature-card" style="text-decoration:none; display:block;" href="./viewer.html?doc=docs%2Fadr%2F003-c4-graphology-data-model.md">
+        <div class="feat-icon">003</div>
+        <h3>ADR 003: C4 Graphology</h3>
+        <p>Hierarchical 4-tier C4 multigraph model preventing visual hairballs on large repositories.</p>
+      </a>
+      <a class="feature-card" style="text-decoration:none; display:block;" href="./viewer.html?doc=docs%2Fadr%2F004-evidence-before-intelligence-protocol.md">
+        <div class="feat-icon">004</div>
+        <h3>ADR 004: Grounding Protocol</h3>
+        <p>Enforces EvidenceBeforeIntelligence: immutable file and line coordinates for every claim.</p>
+      </a>
+      <a class="feature-card" style="text-decoration:none; display:block;" href="./viewer.html?doc=docs%2Fadr%2F005-sandboxed-static-analysis-security.md">
+        <div class="feat-icon">005</div>
+        <h3>ADR 005: Security Sandbox</h3>
+        <p>Zero execution of untrusted repositories, path traversal locks, and deterministic secret scrubbing.</p>
+      </a>
     </div>
   </section>
 
   <section class="section" id="evidence-pack">
     <div class="section-head">
       <h2>8-Stage Contest Evidence Pack</h2>
-      <p>Verifiable lifecycle artifacts from Understand to Automate inside <code>evidence-pack/</code>.</p>
+      <p>Click any stage to open its full lifecycle report page from <code>evidence-pack/</code>.</p>
     </div>
-    <div class="doc-viewer-shell">
-      <div class="doc-tabs" id="evTabBar">
-        <button class="doc-tab-btn active" onclick="loadEvidenceFile('evidence-pack/README.md', this)">Overview</button>
-        <button class="doc-tab-btn" onclick="loadEvidenceFile('evidence-pack/stage-1-understand/problem_statement_and_scope.md', this)">1. Understand</button>
-        <button class="doc-tab-btn" onclick="loadEvidenceFile('evidence-pack/stage-2-plan/architecture_plan.md', this)">2. Plan</button>
-        <button class="doc-tab-btn" onclick="loadEvidenceFile('evidence-pack/stage-3-setup/setup_log.md', this)">3. Setup</button>
-        <button class="doc-tab-btn" onclick="loadEvidenceFile('evidence-pack/stage-4-build/build_log.md', this)">4. Build</button>
-        <button class="doc-tab-btn" onclick="loadEvidenceFile('evidence-pack/stage-5-test/test_report.md', this)">5. Test</button>
-        <button class="doc-tab-btn" onclick="loadEvidenceFile('evidence-pack/stage-6-debug/debug_log.md', this)">6. Debug</button>
-        <button class="doc-tab-btn" onclick="loadEvidenceFile('evidence-pack/stage-7-ship/shipping_manifest.md', this)">7. Ship</button>
-        <button class="doc-tab-btn" onclick="loadEvidenceFile('evidence-pack/stage-8-automate/automation_log.md', this)">8. Automate</button>
-      </div>
-      <div class="doc-viewer-meta">
-        <span id="evFileLabel">evidence-pack/README.md</span>
-        <a id="evGitHubLink" href="https://github.com/monkey9-Cyber-cat-Spidy/repopulse/blob/main/evidence-pack/README.md" target="_blank">Open in GitHub ↗</a>
-      </div>
-      <div class="doc-viewer-body" id="evFileBody">Loading evidence pack from GitHub...</div>
+    <div class="features-grid">
+      <a class="feature-card" style="text-decoration:none; display:block;" href="./viewer.html?doc=evidence-pack%2FREADME.md">
+        <div class="feat-icon">ALL</div>
+        <h3>Evidence Pack Overview</h3>
+        <p>Complete contest scorecard alignment, benchmarks, and index across all 8 stages.</p>
+      </a>
+      <a class="feature-card" style="text-decoration:none; display:block;" href="./viewer.html?doc=evidence-pack%2Fstage-1-understand%2Fproblem_statement_and_scope.md">
+        <div class="feat-icon">01</div>
+        <h3>Stage 1: Understand</h3>
+        <p>Problem definition, archaeology tax analysis, and core product capabilities.</p>
+      </a>
+      <a class="feature-card" style="text-decoration:none; display:block;" href="./viewer.html?doc=evidence-pack%2Fstage-2-plan%2Farchitecture_plan.md">
+        <div class="feat-icon">02</div>
+        <h3>Stage 2: Plan</h3>
+        <p>System topology, data models, MCP tool contracts, and reasoning-effort discipline.</p>
+      </a>
+      <a class="feature-card" style="text-decoration:none; display:block;" href="./viewer.html?doc=evidence-pack%2Fstage-3-setup%2Fsetup_log.md">
+        <div class="feat-icon">03</div>
+        <h3>Stage 3: Setup</h3>
+        <p>Monorepo workspace scaffolding, TypeScript composite configs, and AGENTS.md.</p>
+      </a>
+      <a class="feature-card" style="text-decoration:none; display:block;" href="./viewer.html?doc=evidence-pack%2Fstage-4-build%2Fbuild_log.md">
+        <div class="feat-icon">04</div>
+        <h3>Stage 4: Build</h3>
+        <p>Implementation log and live scan benchmarks (2.3k LOC in 117ms, 92.5k LOC in 3.85s).</p>
+      </a>
+      <a class="feature-card" style="text-decoration:none; display:block;" href="./viewer.html?doc=evidence-pack%2Fstage-5-test%2Ftest_report.md">
+        <div class="feat-icon">05</div>
+        <h3>Stage 5: Test</h3>
+        <p>Vitest automated unit &amp; integration test suites with V8 coverage verification.</p>
+      </a>
+      <a class="feature-card" style="text-decoration:none; display:block;" href="./viewer.html?doc=evidence-pack%2Fstage-6-debug%2Fdebug_log.md">
+        <div class="feat-icon">06</div>
+        <h3>Stage 6: Debug</h3>
+        <p>Root-cause analyses for regex redaction, Windows path normalization, and memory tuning.</p>
+      </a>
+      <a class="feature-card" style="text-decoration:none; display:block;" href="./viewer.html?doc=evidence-pack%2Fstage-7-ship%2Fshipping_manifest.md">
+        <div class="feat-icon">07</div>
+        <h3>Stage 7: Ship</h3>
+        <p>Interactive web explorer, standalone CLI, MCP server, and multi-stage Dockerfile.</p>
+      </a>
+      <a class="feature-card" style="text-decoration:none; display:block;" href="./viewer.html?doc=evidence-pack%2Fstage-8-automate%2Fautomation_log.md">
+        <div class="feat-icon">08</div>
+        <h3>Stage 8: Automate</h3>
+        <p>GitHub Actions CI/CD, GitHub Pages deployment, and weekly documentation drift monitor.</p>
+      </a>
     </div>
   </section>
 
@@ -708,36 +753,8 @@ node packages/web/server.js</div>
       URL.revokeObjectURL(a.href);
     }
 
-    async function fetchMarkdownDoc(repoPath, labelElId, linkElId, bodyElId) {
-      document.getElementById(labelElId).innerText = repoPath;
-      document.getElementById(linkElId).href = `https://github.com/monkey9-Cyber-cat-Spidy/repopulse/blob/main/${repoPath}`;
-      const bodyEl = document.getElementById(bodyElId);
-      bodyEl.innerText = `Loading ${repoPath}...`;
-      try {
-        const res = await fetch(`https://raw.githubusercontent.com/monkey9-Cyber-cat-Spidy/repopulse/main/${repoPath}`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        bodyEl.innerText = await res.text();
-      } catch (err) {
-        bodyEl.innerText = `Unable to fetch ${repoPath} (${err.message}). View directly on GitHub via the link above.`;
-      }
-    }
-
-    function loadDocFile(repoPath, btn) {
-      document.querySelectorAll('#docsTabBar .doc-tab-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      fetchMarkdownDoc(repoPath, 'docFileLabel', 'docGitHubLink', 'docFileBody');
-    }
-
-    function loadEvidenceFile(repoPath, btn) {
-      document.querySelectorAll('#evTabBar .doc-tab-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      fetchMarkdownDoc(repoPath, 'evFileLabel', 'evGitHubLink', 'evFileBody');
-    }
-
     window.onload = () => {
       analyzePublicGitHub(true);
-      loadDocFile('docs/STAGE_2_PLAN.md', document.querySelector('#docsTabBar .doc-tab-btn'));
-      loadEvidenceFile('evidence-pack/README.md', document.querySelector('#evTabBar .doc-tab-btn'));
     };
   </script>
 </body>

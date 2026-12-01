@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RepoPulse Docs &amp; Evidence Pack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #090d16;
+      --bg-surface: #0f1625;
+      --bg-card: #151e30;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --cyan: #38bdf8;
+      --cyan-bg: rgba(56, 189, 248, 0.12);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'Fira Code', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; scrollbar-width: thin; scrollbar-color: #334155 transparent; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 4px; }
+
+    body {
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(9, 13, 22, 0.92); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.8rem 1.75rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 1.1rem; text-decoration: none; color: var(--text-main); }
+    .radar-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+    .nav-right { display: flex; align-items: center; gap: 1rem; font-size: 0.84rem; }
+    .nav-right a { color: var(--text-muted); text-decoration: none; font-weight: 500; }
+    .nav-right a:hover { color: var(--cyan); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #38bdf8); color: #06101c !important;
+      padding: 0.45rem 0.95rem; border-radius: 7px; font-weight: 700 !important;
+    }
+
+    .docs-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      flex: 1;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    @media (max-width: 860px) {
+      .docs-layout { grid-template-columns: 1fr; }
+      .sidebar { border-right: none !important; border-bottom: 1px solid var(--border-subtle); }
+    }
+
+    .sidebar {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      padding: 1.5rem 1rem;
+      display: flex; flex-direction: column; gap: 1.5rem;
+    }
+    .side-group-title {
+      font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.7px;
+      color: var(--text-dim); font-weight: 700; padding: 0 0.6rem; margin-bottom: 0.45rem;
+    }
+    .side-links { display: flex; flex-direction: column; gap: 0.2rem; }
+    .side-link {
+      display: block; padding: 0.45rem 0.65rem; border-radius: 6px;
+      font-size: 0.82rem; color: var(--text-muted); text-decoration: none;
+      font-weight: 500; transition: all 0.15s;
+    }
+    .side-link:hover { background: rgba(255, 255, 255, 0.04); color: var(--text-main); }
+    .side-link.active { background: var(--cyan-bg); color: var(--cyan); font-weight: 600; }
+
+    .article-wrap {
+      padding: 2.25rem 3rem 4rem;
+      max-width: 920px;
+      width: 100%;
+    }
+    @media (max-width: 860px) { .article-wrap { padding: 1.5rem; } }
+
+    .article-topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;
+      padding-bottom: 1rem; margin-bottom: 1.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.78rem; color: var(--text-dim); font-family: var(--font-mono);
+    }
+    .article-topbar a { color: var(--cyan); text-decoration: none; font-family: var(--font-sans); font-weight: 600; }
+
+    /* Parsed Markdown Typography */
+    .markdown-body h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.6px; margin: 0 0 1rem; color: #ffffff; line-height: 1.2; }
+    .markdown-body h2 { font-size: 1.4rem; font-weight: 700; margin: 2rem 0 0.85rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border-subtle); color: #f1f5f9; }
+    .markdown-body h3 { font-size: 1.12rem; font-weight: 700; margin: 1.45rem 0 0.6rem; color: var(--cyan); }
+    .markdown-body h4 { font-size: 0.98rem; font-weight: 700; margin: 1.1rem 0 0.45rem; color: #e2e8f0; }
+    .markdown-body p { margin: 0.75rem 0; color: #cbd5e1; font-size: 0.94rem; line-height: 1.7; }
+    .markdown-body ul, .markdown-body ol { margin: 0.75rem 0 0.75rem 1.45rem; color: #cbd5e1; font-size: 0.94rem; line-height: 1.7; }
+    .markdown-body li { margin: 0.3rem 0; }
+    .markdown-body strong { color: #ffffff; font-weight: 600; }
+    .markdown-body a { color: var(--cyan); text-decoration: underline; text-underline-offset: 3px; }
+    .markdown-body hr { border: none; border-top: 1px solid var(--border-subtle); margin: 1.75rem 0; }
+    .markdown-body blockquote {
+      border-left: 3px solid var(--cyan); background: rgba(56, 189, 248, 0.06);
+      padding: 0.75rem 1rem; margin: 1rem 0; border-radius: 0 8px 8px 0; color: #e2e8f0;
+    }
+    .markdown-body code {
+      font-family: var(--font-mono); font-size: 0.84em;
+      background: rgba(56, 189, 248, 0.1); color: #7dd3fc;
+      padding: 0.12rem 0.4rem; border-radius: 4px;
+    }
+    .markdown-body pre {
+      background: #060911; border: 1px solid var(--border-strong);
+      border-radius: 10px; padding: 1rem 1.15rem; margin: 1rem 0;
+      overflow-x: auto; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.6; color: #e2e8f0;
+    }
+    .markdown-body pre code { background: transparent; padding: 0; color: inherit; font-size: inherit; }
+    .markdown-body table {
+      width: 100%; border-collapse: collapse; margin: 1.15rem 0; font-size: 0.86rem;
+      background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; overflow: hidden;
+    }
+    .markdown-body th, .markdown-body td {
+      padding: 0.65rem 0.85rem; border-bottom: 1px solid var(--border-subtle); text-align: left;
+    }
+    .markdown-body th { background: rgba(255, 255, 255, 0.04); color: #ffffff; font-weight: 700; font-size: 0.8rem; }
+    .markdown-body td { color: #cbd5e1; }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="./index.html" class="brand">
+      <span class="radar-dot"></span>
+      <span>RepoPulse</span>
+    </a>
+    <div class="nav-right">
+      <a href="./index.html">← Back to Live Demo</a>
+      <a href="https://github.com/monkey9-Cyber-cat-Spidy/repopulse" target="_blank" class="btn-primary">GitHub Repo</a>
+    </div>
+  </nav>
+
+  <div class="docs-layout">
+    <aside class="sidebar">
+      <div>
+        <div class="side-group-title">Architecture Docs (docs/)</div>
+        <div class="side-links" id="docsNav"></div>
+      </div>
+      <div>
+        <div class="side-group-title">8-Stage Evidence Pack</div>
+        <div class="side-links" id="evNav"></div>
+      </div>
+    </aside>
+
+    <main class="article-wrap">
+      <div class="article-topbar">
+        <span id="currentDocPath">Loading...</span>
+        <a id="rawGhLink" href="#" target="_blank">View on GitHub ↗</a>
+      </div>
+      <article class="markdown-body" id="docContent">Loading documentation...</article>
+    </main>
+  </div>
+
+  <script>
+    const DOC_ITEMS = [
+      { path: 'docs/STAGE_2_PLAN.md', label: 'Architecture Plan' },
+      { path: 'docs/adr/001-hybrid-ast-and-symbol-resolution.md', label: 'ADR 001: Hybrid AST' },
+      { path: 'docs/adr/002-dual-mode-persistence-sqlite-postgres.md', label: 'ADR 002: SQLite & PostgreSQL' },
+      { path: 'docs/adr/003-c4-graphology-data-model.md', label: 'ADR 003: C4 Graphology' },
+      { path: 'docs/adr/004-evidence-before-intelligence-protocol.md', label: 'ADR 004: Grounding Protocol' },
+      { path: 'docs/adr/005-sandboxed-static-analysis-security.md', label: 'ADR 005: Security Sandbox' },
+      { path: 'AGENTS.md', label: 'AGENTS.md' }
+    ];
+
+    const EV_ITEMS = [
+      { path: 'evidence-pack/README.md', label: 'Evidence Pack Overview' },
+      { path: 'evidence-pack/stage-1-understand/problem_statement_and_scope.md', label: 'Stage 1: Understand' },
+      { path: 'evidence-pack/stage-2-plan/architecture_plan.md', label: 'Stage 2: Plan' },
+      { path: 'evidence-pack/stage-3-setup/setup_log.md', label: 'Stage 3: Setup' },
+      { path: 'evidence-pack/stage-4-build/build_log.md', label: 'Stage 4: Build' },
+      { path: 'evidence-pack/stage-5-test/test_report.md', label: 'Stage 5: Test' },
+      { path: 'evidence-pack/stage-6-debug/debug_log.md', label: 'Stage 6: Debug' },
+      { path: 'evidence-pack/stage-7-ship/shipping_manifest.md', label: 'Stage 7: Ship' },
+      { path: 'evidence-pack/stage-8-automate/automation_log.md', label: 'Stage 8: Automate' }
+    ];
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function inlineFormat(s) {
+      return escapeHtml(s)
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, text, href) => {
+          if (href.endsWith('.md')) {
+            const clean = href.replace(/^\.\//, '').replace(/^\.\.\//, '');
+            return `<a href="?doc=${encodeURIComponent(clean)}">${text}</a>`;
+          }
+          return `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
+        });
+    }
+
+    function parseMarkdown(md) {
+      const lines = md.replace(/\r\n/g, '\n').split('\n');
+      let html = '';
+      let inCode = false;
+      let codeBuf = [];
+      let inList = false;
+      let listType = 'ul';
+      let inTable = false;
+      let tableRows = [];
+
+      const flushList = () => {
+        if (inList) { html += `</${listType}>`; inList = false; }
+      };
+      const flushTable = () => {
+        if (!inTable || tableRows.length === 0) return;
+        html += '<table><thead><tr>';
+        const headers = tableRows[0];
+        headers.forEach(h => { html += `<th>${inlineFormat(h)}</th>`; });
+        html += '</tr></thead><tbody>';
+        for (let r = 1; r < tableRows.length; r++) {
+          if (tableRows[r].every(c => /^[:-\s]+$/.test(c))) continue;
+          html += '<tr>';
+          tableRows[r].forEach(c => { html += `<td>${inlineFormat(c)}</td>`; });
+          html += '</tr>';
+        }
+        html += '</tbody></table>';
+        inTable = false;
+        tableRows = [];
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+
+        if (line.trim().startsWith('```')) {
+          flushList(); flushTable();
+          if (!inCode) {
+            inCode = true; codeBuf = [];
+          } else {
+            html += `<pre><code>${escapeHtml(codeBuf.join('\n'))}</code></pre>`;
+            inCode = false;
+          }
+          continue;
+        }
+        if (inCode) { codeBuf.push(line); continue; }
+
+        const trimmed = line.trim();
+        if (!trimmed) { flushList(); flushTable(); continue; }
+
+        if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+          flushList();
+          inTable = true;
+          const cells = trimmed.slice(1, -1).split('|').map(c => c.trim());
+          tableRows.push(cells);
+          continue;
+        } else {
+          flushTable();
+        }
+
+        if (/^---+$/.test(trimmed)) { flushList(); html += '<hr />'; continue; }
+
+        const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+        if (hMatch) {
+          flushList();
+          const lvl = hMatch[1].length;
+          html += `<h${lvl}>${inlineFormat(hMatch[2])}</h${lvl}>`;
+          continue;
+        }
+
+        if (trimmed.startsWith('>')) {
+          flushList();
+          html += `<blockquote>${inlineFormat(trimmed.slice(1).trim())}</blockquote>`;
+          continue;
+        }
+
+        const ulMatch = trimmed.match(/^[-*]\s+(.+)$/);
+        const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+        if (ulMatch || olMatch) {
+          const nextType = ulMatch ? 'ul' : 'ol';
+          if (!inList || listType !== nextType) {
+            flushList();
+            listType = nextType;
+            html += `<${listType}>`;
+            inList = true;
+          }
+          html += `<li>${inlineFormat((ulMatch || olMatch)[1])}</li>`;
+          continue;
+        }
+
+        flushList();
+        html += `<p>${inlineFormat(trimmed)}</p>`;
+      }
+
+      flushList(); flushTable();
+      if (inCode) html += `<pre><code>${escapeHtml(codeBuf.join('\n'))}</code></pre>`;
+      return html;
+    }
+
+    function renderSidebar(activeDoc) {
+      const makeLinks = (items, elId) => {
+        const el = document.getElementById(elId);
+        el.innerHTML = items.map(item =>
+          `<a class="side-link ${item.path === activeDoc ? 'active' : ''}" href="?doc=${encodeURIComponent(item.path)}">${item.label}</a>`
+        ).join('');
+      };
+      makeLinks(DOC_ITEMS, 'docsNav');
+      makeLinks(EV_ITEMS, 'evNav');
+    }
+
+    async function loadPage() {
+      const params = new URLSearchParams(window.location.search);
+      const docPath = params.get('doc') || 'docs/STAGE_2_PLAN.md';
+      renderSidebar(docPath);
+
+      document.getElementById('currentDocPath').innerText = docPath;
+      document.getElementById('rawGhLink').href = `https://github.com/monkey9-Cyber-cat-Spidy/repopulse/blob/main/${docPath}`;
+
+      const body = document.getElementById('docContent');
+      body.innerHTML = '<p>Loading document...</p>';
+      try {
+        const res = await fetch(`https://raw.githubusercontent.com/monkey9-Cyber-cat-Spidy/repopulse/main/${docPath}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const md = await res.text();
+        body.innerHTML = parseMarkdown(md);
+      } catch (err) {
+        body.innerHTML = `<p>Could not load <code>${escapeHtml(docPath)}</code> (${escapeHtml(err.message)}). <a href="https://github.com/monkey9-Cyber-cat-Spidy/repopulse/blob/main/${docPath}" target="_blank">Open on GitHub</a>.</p>`;
+      }
+    }
+
+    window.onload = loadPage;
+  </script>
+</body>
+</html>
