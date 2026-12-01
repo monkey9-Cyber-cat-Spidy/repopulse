@@ -191,8 +191,13 @@
     }
     .ai-output-box {
       background: #060911; border: 1px solid var(--border-subtle); border-radius: 8px;
-      padding: 0.85rem 1rem; font-family: var(--font-sans); font-size: 0.78rem; color: #e2e8f0;
-      max-height: 260px; overflow-y: auto; line-height: 1.55;
+      padding: 1rem 1.25rem; font-family: var(--font-sans); font-size: 0.85rem; color: #e2e8f0;
+      max-height: 420px; overflow-y: auto; line-height: 1.65; margin-top: 0.75rem;
+    }
+    .ai-panel-bottom {
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(15, 22, 37, 0.9);
+      padding: 1.25rem 1.4rem;
     }
     .ai-output-box h1, .ai-output-box h2, .ai-output-box h3 { font-size: 0.86rem; color: #ffffff; margin: 0.6rem 0 0.3rem; }
     .ai-output-box p { margin: 0.35rem 0; }
@@ -359,23 +364,24 @@
 
           <div>
             <div style="font-size:0.7rem; text-transform:uppercase; color:var(--text-dim); font-weight:700; margin-bottom:0.35rem;">Evidence Inspector</div>
-            <div class="code-box" id="demoEvidenceBox">Click any node on the canvas to inspect verified AST evidence.</div>
+            <div class="code-box" id="demoEvidenceBox" style="max-height:330px;">Click any node on the canvas to inspect verified AST evidence.</div>
           </div>
+        </div>
+      </div>
 
-          <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
-              <span style="font-size:0.7rem; text-transform:uppercase; color:var(--text-dim); font-weight:700;">Architecture Analyzer</span>
-              <button onclick="toggleGroqKey()" style="background:none; border:none; color:var(--cyan); font-size:0.7rem; cursor:pointer; text-decoration:underline;">Use Groq API Key</button>
-            </div>
-            <div style="display:flex; flex-direction:column; gap:0.45rem;">
-              <input type="password" id="demoGroqKey" placeholder="Optional GROQ_API_KEY (gsk_...)" style="display:none; background:#090d16; border:1px solid var(--border-subtle); border-radius:6px; padding:0.4rem 0.6rem; color:var(--text-main); font-size:0.74rem; outline:none;" />
-              <div style="display:flex; gap:0.4rem;">
-                <input type="text" id="demoAiQ" placeholder="Ask about routes, risks, or tests..." style="flex:1; background:#090d16; border:1px solid var(--border-subtle); border-radius:6px; padding:0.42rem 0.6rem; color:var(--text-main); font-size:0.74rem; outline:none;" />
-                <button class="btn-primary" style="padding:0.42rem 0.85rem; font-size:0.74rem;" onclick="runDemoGroq()">Analyze</button>
-              </div>
-              <div class="ai-output-box" id="demoAiOut" style="display:none;"></div>
-            </div>
+      <!-- Full-Width Architecture Analyzer Panel -->
+      <div class="ai-panel-bottom">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem; flex-wrap:wrap; gap:0.5rem;">
+          <span style="font-size:0.74rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--cyan); font-weight:700;">AI Architecture Analyzer (Groq · openai/gpt-oss-120b)</span>
+          <button onclick="toggleGroqKey()" style="background:none; border:none; color:var(--cyan); font-size:0.74rem; cursor:pointer; text-decoration:underline;">Use Groq API Key</button>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:0.5rem;">
+          <input type="password" id="demoGroqKey" placeholder="Optional GROQ_API_KEY (gsk_...)" style="display:none; background:#090d16; border:1px solid var(--border-subtle); border-radius:6px; padding:0.45rem 0.7rem; color:var(--text-main); font-size:0.78rem; outline:none;" />
+          <div style="display:flex; gap:0.5rem;">
+            <input type="text" id="demoAiQ" placeholder="Ask an architectural question about routes, dependencies, or risks..." onkeydown="if(event.key==='Enter') runDemoGroq()" style="flex:1; background:#090d16; border:1px solid var(--border-subtle); border-radius:6px; padding:0.5rem 0.75rem; color:var(--text-main); font-size:0.82rem; outline:none;" />
+            <button class="btn-primary" style="padding:0.5rem 1.1rem; font-size:0.8rem;" onclick="runDemoGroq()">Analyze</button>
           </div>
+          <div class="ai-output-box" id="demoAiOut" style="display:none;"></div>
         </div>
       </div>
     </div>
