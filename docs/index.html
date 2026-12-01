@@ -146,7 +146,8 @@
     .preset-btn:hover { color: var(--text-main); border-color: var(--border-strong); }
     .preset-btn.active { background: var(--cyan-bg); color: var(--cyan); border-color: rgba(56, 189, 248, 0.45); }
 
-    .gh-live-bar { display: flex; gap: 0.45rem; align-items: center; flex: 1; max-width: 440px; }
+    .gh-live-bar { display: flex; gap: 0.45rem; align-items: center; flex: 1; max-width: 560px; }
+    .gh-live-bar button { white-space: nowrap; flex-shrink: 0; }
     .gh-live-bar input {
       flex: 1; background: #090d16; border: 1px solid var(--border-subtle); border-radius: 6px;
       padding: 0.42rem 0.7rem; color: var(--text-main); font-family: var(--font-mono); font-size: 0.74rem; outline: none;
@@ -628,20 +629,48 @@ node packages/web/server.js</div>
       evBox.innerText = `Fetching ${owner}/${repo} from GitHub Public API...`;
 
       try {
-        const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`);
-        if (!res.ok) throw new Error(`GitHub API returned ${res.status} (check repo visibility or rate limit).`);
-        const info = await res.json();
+        const cacheKey = `repopulse_gh_${owner}_${repo}`.toLowerCase();
+        const cachedRaw = localStorage.getItem(cacheKey);
+        if (cachedRaw) {
+          const cached = JSON.parse(cachedRaw);
+          if (Date.now() - cached.ts < 30 * 60 * 1000) {
+            activeData = cached.data;
+            renderDemo();
+            evBox.innerText = `// Loaded ${owner}/${repo} (${activeData.nodes.length} files analyzed)\n// Click any node on the canvas to inspect its source code.\n\n// Preview: ${activeData.nodes[0]?.id}\n${activeData.nodes[0]?.code || ''}`;
+            return;
+          }
+        }
 
-        const treeRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees/${info.default_branch}?recursive=1`);
-        const tree = await treeRes.json();
-        const allFiles = (tree.tree || []).filter(f => f.type === 'blob');
+        let defaultBranch = 'main';
+        let info = { language: 'Code', stargazers_count: 0 };
+        let allFiles = [];
+
+        const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`);
+        if (res.ok) {
+          info = await res.json();
+          defaultBranch = info.default_branch || 'main';
+          const treeRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees/${defaultBranch}?recursive=1`);
+          const tree = await treeRes.json();
+          allFiles = (tree.tree || []).filter(f => f.type === 'blob');
+        } else {
+          // Fallback to jsDelivr public GitHub CDN (no 60 req/hr IP rate limit)
+          let flatRes = await fetch(`https://data.jsdelivr.com/v1/package/gh/${owner}/${repo}@main/flat`);
+          if (!flatRes.ok) {
+            defaultBranch = 'master';
+            flatRes = await fetch(`https://data.jsdelivr.com/v1/package/gh/${owner}/${repo}@master/flat`);
+          }
+          if (!flatRes.ok) throw new Error(`GitHub API returned ${res.status} and CDN fallback unavailable.`);
+          const flat = await flatRes.json();
+          allFiles = (flat.files || []).map(f => ({ path: f.name.replace(/^\//, ''), size: f.size || 0, type: 'blob' }));
+        }
+
         const codeFiles = allFiles
           .filter(f => /\.(js|jsx|ts|tsx|py|go|java|rs|php)$/i.test(f.path) && !f.path.includes('node_modules') && !f.path.includes('dist/'))
           .sort((a, b) => (a.path.split('/').length - b.path.split('/').length))
           .slice(0, 8);
 
-        // Fetch raw README.md + top 8 source files in parallel from raw.githubusercontent.com
-        const rawBase = `https://raw.githubusercontent.com/${owner}/${repo}/${info.default_branch}`;
+        // Fetch raw README.md + top 8 source files in parallel (raw.githubusercontent.com has no API rate limit)
+        const rawBase = `https://raw.githubusercontent.com/${owner}/${repo}/${defaultBranch}`;
         const [readmeText, ...fileContents] = await Promise.all([
           fetch(`${rawBase}/README.md`).then(r => r.ok ? r.text() : '').catch(() => ''),
           ...codeFiles.map(f => fetch(`${rawBase}/${f.path}`).then(r => r.ok ? r.text() : '').catch(() => ''))
@@ -690,13 +719,14 @@ node packages/web/server.js</div>
         activeData = {
           name: `${owner}/${repo}`,
           truthScore: `${score}%`,
-          meta: `${info.language || 'Code'} · ★ ${info.stargazers_count} · ${allFiles.length} files · ${totalRoutes} routes detected`,
+          meta: `${info.language || 'Code'} · ★ ${info.stargazers_count || 0} · ${allFiles.length} files · ${totalRoutes} routes detected`,
           nodes,
           edges
         };
+        try { localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: activeData })); } catch {}
         renderDemo();
         if (nodes.length > 0) {
-          evBox.innerText = `// Live GitHub API Inspection Complete (${nodes.length} files analyzed)\n// Click any node on the canvas to inspect its live source code.\n\n// Preview: ${nodes[0].id}\n${nodes[0].code}`;
+          evBox.innerText = `// Live Inspection Complete (${nodes.length} files analyzed)\n// Click any node on the canvas to inspect its live source code.\n\n// Preview: ${nodes[0].id}\n${nodes[0].code}`;
         } else {
           evBox.innerText = `No supported source files found in top tree of ${owner}/${repo}.`;
         }
