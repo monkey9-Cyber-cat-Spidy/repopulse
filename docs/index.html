@@ -292,6 +292,8 @@
         <div class="gh-live-bar">
           <input type="text" id="ghUrlInput" value="https://github.com/monkey9-Cyber-cat-Spidy/shopledger-master" placeholder="https://github.com/owner/repo" onkeydown="if(event.key==='Enter') analyzePublicGitHub()" />
           <button class="btn-primary" id="inspectGhBtn" style="padding:0.42rem 0.85rem; font-size:0.76rem;" onclick="analyzePublicGitHub()">Inspect GitHub URL</button>
+          <button class="btn-ghost" style="padding:0.42rem 0.75rem; font-size:0.74rem;" onclick="exportLiveResults('md')" title="Download Markdown Architecture Report">Export MD</button>
+          <button class="btn-ghost" style="padding:0.42rem 0.75rem; font-size:0.74rem;" onclick="exportLiveResults('json')" title="Download JSON Scan Results">JSON</button>
         </div>
       </div>
 
@@ -585,6 +587,45 @@ node packages/web/server.js</div>
       });
       const data = await resp.json();
       out.innerText = data?.choices?.[0]?.message?.content || data?.error?.message || 'Groq request failed.';
+    }
+
+    function exportLiveResults(format) {
+      if (!activeData || !activeData.nodes.length) {
+        alert('Inspect a repository first before exporting.');
+        return;
+      }
+      const safeName = (activeData.name || 'repopulse').replace(/[^a-zA-Z0-9_-]/g, '_');
+      let content = '';
+      let mime = 'text/plain';
+      let ext = format;
+
+      if (format === 'json') {
+        content = JSON.stringify({ exportedAt: new Date().toISOString(), ...activeData }, null, 2);
+        mime = 'application/json';
+      } else {
+        const aiText = document.getElementById('demoAiOut')?.innerText || '';
+        content = [
+          `# RepoPulse Architecture Report: ${activeData.name}`,
+          `- **Generated:** ${new Date().toISOString()}`,
+          `- **Truth Score:** ${activeData.truthScore}`,
+          `- **Summary:** ${activeData.meta}`,
+          '',
+          '## Discovered Nodes',
+          ...activeData.nodes.map(n => `- **${n.id}** (\`${n.kind}\`) — ${n.meta}`),
+          '',
+          '## Dependency Edges',
+          ...activeData.edges.map(([s, t]) => `- \`${s}\` -> \`${t}\``),
+          aiText ? `\n## AI Architecture Analysis\n${aiText}` : ''
+        ].join('\n');
+        mime = 'text/markdown';
+      }
+
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${safeName}-repopulse-report.${ext}`;
+      a.click();
+      URL.revokeObjectURL(a.href);
     }
 
     window.onload = () => analyzePublicGitHub(true);

@@ -442,6 +442,8 @@
     </div>
 
     <div class="header-actions">
+      <button class="btn-ghost" onclick="exportFullReport('md')" title="Download Markdown Report">↓ Export MD</button>
+      <button class="btn-ghost" onclick="exportFullReport('json')" title="Download JSON Report">↓ JSON</button>
       <button class="btn-ghost" onclick="triggerRescan()" title="Re-scan codebase">↻ Re-scan</button>
       <a href="https://github.com/monkey9-Cyber-cat-Spidy/repopulse" target="_blank" class="btn-ghost" style="text-decoration:none;">GitHub</a>
     </div>
@@ -1132,6 +1134,44 @@
       } finally {
         if (btn) { btn.innerText = 'Analyze'; btn.disabled = false; }
       }
+    }
+
+    async function exportFullReport(format) {
+      const [scan, truth, routes] = await Promise.all([
+        fetch('/api/scan').then(r => r.json()),
+        fetch('/api/truth').then(r => r.json()),
+        fetch('/api/routes').then(r => r.json())
+      ]);
+      const safeName = (scan.repositoryName || 'repopulse').replace(/[^a-zA-Z0-9_-]/g, '_');
+      let content = '', mime = 'text/plain';
+
+      if (format === 'json') {
+        content = JSON.stringify({ exportedAt: new Date().toISOString(), scan, truth, routes, graph: rawGraphData }, null, 2);
+        mime = 'application/json';
+      } else {
+        content = [
+          `# RepoPulse Architecture & Truth Report: ${scan.repositoryName}`,
+          `- **Generated:** ${new Date().toISOString()}`,
+          `- **Files:** ${scan.totalFiles} | **LOC:** ${scan.totalLOC} | **Routes:** ${scan.routesCount} | **Truth Score:** ${truth.truthScore}%`,
+          '',
+          '## Truth Score Breakdown',
+          `- Verified: ${truth.breakdown.verified}`,
+          `- Outdated: ${truth.breakdown.outdated}`,
+          `- Contradicted: ${truth.breakdown.contradicted}`,
+          `- Undocumented Endpoints: ${truth.breakdown.undocumented}`,
+          '',
+          '## Discovered HTTP Endpoints',
+          ...routes.map(r => `- \`${r.httpMethod} ${r.fullPath}\` (${r.evidence?.filePath || ''}:${r.evidence?.startLine || ''})`)
+        ].join('\n');
+        mime = 'text/markdown';
+      }
+
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${safeName}-repopulse-report.${format}`;
+      a.click();
+      URL.revokeObjectURL(a.href);
     }
 
     window.onload = initApp;
