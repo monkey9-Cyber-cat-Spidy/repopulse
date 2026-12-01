@@ -32,7 +32,7 @@ export async function analyzeWithGroq(
   options: AiAnalysisOptions = {}
 ): Promise<AiAnalysisResult> {
   const apiKey = (options.apiKey || process.env.GROQ_API_KEY || '').trim();
-  const model = options.model || 'llama-3.3-70b-versatile';
+  const model = options.model || 'openai/gpt-oss-120b';
 
   const languages = Array.from(
     new Set(Array.from(scan.files.values()).map((f) => f.language).filter((l) => l !== 'UNKNOWN'))
