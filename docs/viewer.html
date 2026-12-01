@@ -7,6 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <style>
     :root {
       --bg-base: #090d16;
@@ -136,6 +138,10 @@
     }
     .markdown-body th { background: rgba(255, 255, 255, 0.04); color: #ffffff; font-weight: 700; font-size: 0.8rem; }
     .markdown-body td { color: #cbd5e1; }
+    .markdown-body .mermaid {
+      background: #060911; border: 1px solid var(--border-strong); border-radius: 10px;
+      padding: 1.25rem; margin: 1.25rem 0; overflow-x: auto; text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -196,118 +202,7 @@
     ];
 
     function escapeHtml(s) {
-      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-
-    function inlineFormat(s) {
-      return escapeHtml(s)
-        .replace(/`([^`]+)`/g, '<code>$1</code>')
-        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-        .replace(/\*([^*]+)\*/g, '<em>$1</em>')
-        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, text, href) => {
-          if (href.endsWith('.md')) {
-            const clean = href.replace(/^\.\//, '').replace(/^\.\.\//, '');
-            return `<a href="?doc=${encodeURIComponent(clean)}">${text}</a>`;
-          }
-          return `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
-        });
-    }
-
-    function parseMarkdown(md) {
-      const lines = md.replace(/\r\n/g, '\n').split('\n');
-      let html = '';
-      let inCode = false;
-      let codeBuf = [];
-      let inList = false;
-      let listType = 'ul';
-      let inTable = false;
-      let tableRows = [];
-
-      const flushList = () => {
-        if (inList) { html += `</${listType}>`; inList = false; }
-      };
-      const flushTable = () => {
-        if (!inTable || tableRows.length === 0) return;
-        html += '<table><thead><tr>';
-        const headers = tableRows[0];
-        headers.forEach(h => { html += `<th>${inlineFormat(h)}</th>`; });
-        html += '</tr></thead><tbody>';
-        for (let r = 1; r < tableRows.length; r++) {
-          if (tableRows[r].every(c => /^[:-\s]+$/.test(c))) continue;
-          html += '<tr>';
-          tableRows[r].forEach(c => { html += `<td>${inlineFormat(c)}</td>`; });
-          html += '</tr>';
-        }
-        html += '</tbody></table>';
-        inTable = false;
-        tableRows = [];
-      };
-
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-
-        if (line.trim().startsWith('```')) {
-          flushList(); flushTable();
-          if (!inCode) {
-            inCode = true; codeBuf = [];
-          } else {
-            html += `<pre><code>${escapeHtml(codeBuf.join('\n'))}</code></pre>`;
-            inCode = false;
-          }
-          continue;
-        }
-        if (inCode) { codeBuf.push(line); continue; }
-
-        const trimmed = line.trim();
-        if (!trimmed) { flushList(); flushTable(); continue; }
-
-        if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
-          flushList();
-          inTable = true;
-          const cells = trimmed.slice(1, -1).split('|').map(c => c.trim());
-          tableRows.push(cells);
-          continue;
-        } else {
-          flushTable();
-        }
-
-        if (/^---+$/.test(trimmed)) { flushList(); html += '<hr />'; continue; }
-
-        const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
-        if (hMatch) {
-          flushList();
-          const lvl = hMatch[1].length;
-          html += `<h${lvl}>${inlineFormat(hMatch[2])}</h${lvl}>`;
-          continue;
-        }
-
-        if (trimmed.startsWith('>')) {
-          flushList();
-          html += `<blockquote>${inlineFormat(trimmed.slice(1).trim())}</blockquote>`;
-          continue;
-        }
-
-        const ulMatch = trimmed.match(/^[-*]\s+(.+)$/);
-        const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
-        if (ulMatch || olMatch) {
-          const nextType = ulMatch ? 'ul' : 'ol';
-          if (!inList || listType !== nextType) {
-            flushList();
-            listType = nextType;
-            html += `<${listType}>`;
-            inList = true;
-          }
-          html += `<li>${inlineFormat((ulMatch || olMatch)[1])}</li>`;
-          continue;
-        }
-
-        flushList();
-        html += `<p>${inlineFormat(trimmed)}</p>`;
-      }
-
-      flushList(); flushTable();
-      if (inCode) html += `<pre><code>${escapeHtml(codeBuf.join('\n'))}</code></pre>`;
-      return html;
+      return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
     function renderSidebar(activeDoc) {
@@ -335,7 +230,37 @@
         const res = await fetch(`https://raw.githubusercontent.com/monkey9-Cyber-cat-Spidy/repopulse/main/${docPath}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const md = await res.text();
-        body.innerHTML = parseMarkdown(md);
+
+        // Use marked.js for full GFM Markdown parsing
+        marked.setOptions({ gfm: true, breaks: false });
+        body.innerHTML = marked.parse(md);
+
+        // Convert internal .md links to viewer.html?doc=...
+        body.querySelectorAll('a[href]').forEach(a => {
+          const href = a.getAttribute('href') || '';
+          if (href.endsWith('.md') && !href.startsWith('http')) {
+            const clean = href.replace(/^\.\//, '').replace(/^\.\.\//, '');
+            a.setAttribute('href', `?doc=${encodeURIComponent(clean)}`);
+          } else if (href.startsWith('http')) {
+            a.setAttribute('target', '_blank');
+            a.setAttribute('rel', 'noopener');
+          }
+        });
+
+        // Convert ```mermaid code blocks into <div class="mermaid"> and render SVGs
+        const mermaidBlocks = body.querySelectorAll('pre code.language-mermaid');
+        mermaidBlocks.forEach(codeEl => {
+          const pre = codeEl.parentElement;
+          const div = document.createElement('div');
+          div.className = 'mermaid';
+          div.textContent = codeEl.textContent;
+          pre.replaceWith(div);
+        });
+
+        if (mermaidBlocks.length > 0 && window.mermaid) {
+          mermaid.initialize({ startOnLoad: false, theme: 'dark' });
+          await mermaid.run({ nodes: body.querySelectorAll('.mermaid') });
+        }
       } catch (err) {
         body.innerHTML = `<p>Could not load <code>${escapeHtml(docPath)}</code> (${escapeHtml(err.message)}). <a href="https://github.com/monkey9-Cyber-cat-Spidy/repopulse/blob/main/${docPath}" target="_blank">Open on GitHub</a>.</p>`;
       }
