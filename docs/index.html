@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RepoPulse — Living Architecture Cartographer & Truth Engine</title>
+  <title>RepoPulse: Living Architecture Cartographer &amp; Truth Engine</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -222,6 +222,33 @@
     }
     .terminal-body .cmd-comment { color: var(--text-dim); }
 
+    /* Docs & Evidence Pack Viewer */
+    .doc-viewer-shell {
+      background: var(--bg-surface); border: 1px solid var(--border-strong);
+      border-radius: 14px; overflow: hidden; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    .doc-tabs {
+      display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.85rem 1.1rem;
+      background: rgba(0, 0, 0, 0.25); border-bottom: 1px solid var(--border-subtle);
+    }
+    .doc-tab-btn {
+      background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-muted);
+      padding: 0.38rem 0.75rem; border-radius: 6px; font-size: 0.76rem; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .doc-tab-btn:hover { color: var(--text-main); border-color: var(--border-strong); }
+    .doc-tab-btn.active { background: var(--cyan-bg); color: var(--cyan); border-color: rgba(56, 189, 248, 0.45); }
+    .doc-viewer-meta {
+      display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 1.25rem;
+      border-bottom: 1px solid var(--border-subtle); font-size: 0.76rem; color: var(--text-muted);
+    }
+    .doc-viewer-meta a { color: var(--cyan); text-decoration: none; font-weight: 600; }
+    .doc-viewer-body {
+      padding: 1.4rem 1.6rem; max-height: 460px; overflow-y: auto;
+      font-family: var(--font-mono); font-size: 0.78rem; color: #cbd5e1;
+      white-space: pre-wrap; line-height: 1.65; background: #070b13;
+    }
+
     footer {
       border-top: 1px solid var(--border-subtle); padding: 2.25rem 2rem; text-align: center;
       color: var(--text-dim); font-size: 0.82rem; margin-top: 2rem;
@@ -239,8 +266,9 @@
     <div class="nav-links">
       <a href="#demo">Live Demo</a>
       <a href="#capabilities">Capabilities</a>
+      <a href="#documentation">Docs &amp; ADRs</a>
+      <a href="#evidence-pack">Evidence Pack</a>
       <a href="#cli">CLI &amp; MCP</a>
-      <a href="https://github.com/monkey9-Cyber-cat-Spidy/repopulse/tree/main/evidence-pack" target="_blank">Evidence Pack</a>
       <a href="https://github.com/monkey9-Cyber-cat-Spidy/repopulse" target="_blank" class="btn-primary">GitHub Repo</a>
     </div>
   </nav>
@@ -250,7 +278,7 @@
     <h1>Understand any codebase<br />before you change it.</h1>
     <p>
       RepoPulse is a deterministic Architecture Cartographer, Documentation Truth Engine, and MCP Server.
-      It extracts AST facts across 6 languages, maps living C4 graphs, detects README drift, and pairs with Groq AI—without hallucinating a single line.
+      It extracts AST facts across 6 languages, maps living C4 graphs, detects README drift, and pairs with Groq AI without hallucinating a single line.
     </p>
     <div class="hero-ctas">
       <a href="#demo" class="btn-primary">⚡ Try Interactive Demo</a>
@@ -366,6 +394,54 @@
         <h3>Groq AI + Secret Scrubbing</h3>
         <p>Scrubs AWS, Stripe, GitHub, and JWT secrets deterministically before sending grounded AST summaries to Groq LLMs.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="documentation">
+    <div class="section-head">
+      <h2>Project Architecture Docs &amp; ADRs</h2>
+      <p>Complete system specification, Prisma schema, AST pipelines, and all 5 Architecture Decision Records from <code>docs/</code>.</p>
+    </div>
+    <div class="doc-viewer-shell">
+      <div class="doc-tabs" id="docsTabBar">
+        <button class="doc-tab-btn active" onclick="loadDocFile('docs/STAGE_2_PLAN.md', this)">Architecture Plan</button>
+        <button class="doc-tab-btn" onclick="loadDocFile('docs/adr/001-hybrid-ast-and-symbol-resolution.md', this)">ADR 001: Hybrid AST</button>
+        <button class="doc-tab-btn" onclick="loadDocFile('docs/adr/002-dual-mode-persistence-sqlite-postgres.md', this)">ADR 002: SQLite / PG</button>
+        <button class="doc-tab-btn" onclick="loadDocFile('docs/adr/003-c4-graphology-data-model.md', this)">ADR 003: C4 Graphology</button>
+        <button class="doc-tab-btn" onclick="loadDocFile('docs/adr/004-evidence-before-intelligence-protocol.md', this)">ADR 004: Grounding</button>
+        <button class="doc-tab-btn" onclick="loadDocFile('docs/adr/005-sandboxed-static-analysis-security.md', this)">ADR 005: Security</button>
+        <button class="doc-tab-btn" onclick="loadDocFile('AGENTS.md', this)">AGENTS.md</button>
+      </div>
+      <div class="doc-viewer-meta">
+        <span id="docFileLabel">docs/STAGE_2_PLAN.md</span>
+        <a id="docGitHubLink" href="https://github.com/monkey9-Cyber-cat-Spidy/repopulse/blob/main/docs/STAGE_2_PLAN.md" target="_blank">Open in GitHub ↗</a>
+      </div>
+      <div class="doc-viewer-body" id="docFileBody">Loading documentation from GitHub...</div>
+    </div>
+  </section>
+
+  <section class="section" id="evidence-pack">
+    <div class="section-head">
+      <h2>8-Stage Contest Evidence Pack</h2>
+      <p>Verifiable lifecycle artifacts from Understand to Automate inside <code>evidence-pack/</code>.</p>
+    </div>
+    <div class="doc-viewer-shell">
+      <div class="doc-tabs" id="evTabBar">
+        <button class="doc-tab-btn active" onclick="loadEvidenceFile('evidence-pack/README.md', this)">Overview</button>
+        <button class="doc-tab-btn" onclick="loadEvidenceFile('evidence-pack/stage-1-understand/problem_statement_and_scope.md', this)">1. Understand</button>
+        <button class="doc-tab-btn" onclick="loadEvidenceFile('evidence-pack/stage-2-plan/architecture_plan.md', this)">2. Plan</button>
+        <button class="doc-tab-btn" onclick="loadEvidenceFile('evidence-pack/stage-3-setup/setup_log.md', this)">3. Setup</button>
+        <button class="doc-tab-btn" onclick="loadEvidenceFile('evidence-pack/stage-4-build/build_log.md', this)">4. Build</button>
+        <button class="doc-tab-btn" onclick="loadEvidenceFile('evidence-pack/stage-5-test/test_report.md', this)">5. Test</button>
+        <button class="doc-tab-btn" onclick="loadEvidenceFile('evidence-pack/stage-6-debug/debug_log.md', this)">6. Debug</button>
+        <button class="doc-tab-btn" onclick="loadEvidenceFile('evidence-pack/stage-7-ship/shipping_manifest.md', this)">7. Ship</button>
+        <button class="doc-tab-btn" onclick="loadEvidenceFile('evidence-pack/stage-8-automate/automation_log.md', this)">8. Automate</button>
+      </div>
+      <div class="doc-viewer-meta">
+        <span id="evFileLabel">evidence-pack/README.md</span>
+        <a id="evGitHubLink" href="https://github.com/monkey9-Cyber-cat-Spidy/repopulse/blob/main/evidence-pack/README.md" target="_blank">Open in GitHub ↗</a>
+      </div>
+      <div class="doc-viewer-body" id="evFileBody">Loading evidence pack from GitHub...</div>
     </div>
   </section>
 
@@ -632,7 +708,37 @@ node packages/web/server.js</div>
       URL.revokeObjectURL(a.href);
     }
 
-    window.onload = () => analyzePublicGitHub(true);
+    async function fetchMarkdownDoc(repoPath, labelElId, linkElId, bodyElId) {
+      document.getElementById(labelElId).innerText = repoPath;
+      document.getElementById(linkElId).href = `https://github.com/monkey9-Cyber-cat-Spidy/repopulse/blob/main/${repoPath}`;
+      const bodyEl = document.getElementById(bodyElId);
+      bodyEl.innerText = `Loading ${repoPath}...`;
+      try {
+        const res = await fetch(`https://raw.githubusercontent.com/monkey9-Cyber-cat-Spidy/repopulse/main/${repoPath}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        bodyEl.innerText = await res.text();
+      } catch (err) {
+        bodyEl.innerText = `Unable to fetch ${repoPath} (${err.message}). View directly on GitHub via the link above.`;
+      }
+    }
+
+    function loadDocFile(repoPath, btn) {
+      document.querySelectorAll('#docsTabBar .doc-tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      fetchMarkdownDoc(repoPath, 'docFileLabel', 'docGitHubLink', 'docFileBody');
+    }
+
+    function loadEvidenceFile(repoPath, btn) {
+      document.querySelectorAll('#evTabBar .doc-tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      fetchMarkdownDoc(repoPath, 'evFileLabel', 'evGitHubLink', 'evFileBody');
+    }
+
+    window.onload = () => {
+      analyzePublicGitHub(true);
+      loadDocFile('docs/STAGE_2_PLAN.md', document.querySelector('#docsTabBar .doc-tab-btn'));
+      loadEvidenceFile('evidence-pack/README.md', document.querySelector('#evTabBar .doc-tab-btn'));
+    };
   </script>
 </body>
 </html>
