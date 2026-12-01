@@ -18,6 +18,8 @@ import { extractModelsFromAST, extractPrismaModels } from './visitors/modelVisit
 import { extractEnvVarsFromAST } from './visitors/envVisitor.js';
 import { extractSymbolsAndDeps } from './visitors/symbolVisitor.js';
 import { resolveModulePath, loadPathAliases } from './resolver.js';
+import { resolveRepositoryInput } from './github.js';
+import { isMultiLangExtension, extractMultiLangEntities } from './visitors/multiLangVisitor.js';
 
 // Resolve CJS / ESM import interop for babel traverse
 const traverse = (traverseDefault as any).default || traverseDefault;
@@ -30,7 +32,12 @@ const IGNORED_DIRS = new Set([
   '.next',
   '.repopulse',
   'coverage',
-  '.turbo'
+  '.turbo',
+  'venv',
+  '.venv',
+  '__pycache__',
+  'target',
+  'vendor'
 ]);
 
 const SCANNABLE_EXTENSIONS = new Set([
@@ -40,7 +47,12 @@ const SCANNABLE_EXTENSIONS = new Set([
   '.tsx',
   '.mjs',
   '.cjs',
-  '.prisma'
+  '.prisma',
+  '.py',
+  '.go',
+  '.java',
+  '.rs',
+  '.php'
 ]);
 
 export interface ScanOptions {
@@ -49,15 +61,19 @@ export interface ScanOptions {
 }
 
 /**
- * Scans an entire repository, extracting all AST facts, routes, models, symbols, and dependencies.
+ * Scans an entire repository (local directory or GitHub URL), extracting all AST facts,
+ * routes, models, symbols, and dependencies without executing untrusted code.
  */
 export function scanRepository(
   repoRoot: string,
   options: ScanOptions = {}
 ): RepositoryScanResult {
   const startTime = Date.now();
-  const absoluteRoot = path.resolve(repoRoot);
-  const repoName = path.basename(absoluteRoot);
+  const resolvedInput = resolveRepositoryInput(repoRoot);
+  const absoluteRoot = resolvedInput.localPath;
+  const repoName = resolvedInput.clonedFrom
+    ? path.basename(resolvedInput.clonedFrom, '.git')
+    : path.basename(absoluteRoot);
 
   const pathAliases = loadPathAliases(absoluteRoot);
   const filesToScan: string[] = [];
@@ -86,7 +102,15 @@ export function scanRepository(
       relativePath === 'src/index.ts' ||
       relativePath === 'src/server.ts' ||
       relativePath === 'app.js' ||
-      relativePath === 'src/app.ts'
+      relativePath === 'src/app.ts' ||
+      relativePath === 'main.py' ||
+      relativePath === 'app.py' ||
+      relativePath === 'manage.py' ||
+      relativePath === 'main.go' ||
+      relativePath === 'cmd/main.go' ||
+      relativePath === 'src/main.rs' ||
+      relativePath === 'index.php' ||
+      relativePath === 'public/index.php'
     ) {
       entrypoints.push(relativePath);
     }
@@ -116,6 +140,39 @@ export function scanRepository(
         models,
         dependencies: [],
         envVars: []
+      });
+      continue;
+    }
+
+    // Handle Python, Go, Java, Rust, PHP files statically
+    if (isMultiLangExtension(ext)) {
+      const multi = extractMultiLangEntities(content, lines, relativePath, ext);
+      allRoutes.push(...multi.routes);
+      allModels.push(...multi.models);
+      allDependencies.push(...multi.dependencies);
+      for (const ev of multi.envVars) {
+        const existing = allEnvVarsMap.get(ev.name);
+        if (existing) {
+          existing.usageCount += ev.usageCount;
+          existing.locations.push(...ev.locations);
+        } else {
+          allEnvVarsMap.set(ev.name, { ...ev });
+        }
+      }
+
+      fileSummaries.set(relativePath, {
+        filePath,
+        relativePath,
+        language: multi.language,
+        loc,
+        sizeBytes: Buffer.byteLength(content),
+        sha256Hash,
+        isEntrypoint: entrypoints.includes(relativePath),
+        symbols: multi.symbols,
+        routes: multi.routes,
+        models: multi.models,
+        dependencies: multi.dependencies,
+        envVars: multi.envVars
       });
       continue;
     }

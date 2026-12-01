@@ -6,6 +6,8 @@ import { extractRoutesFromAST } from '../src/visitors/routeVisitor.js';
 import { extractModelsFromAST, extractPrismaModels } from '../src/visitors/modelVisitor.js';
 import { extractEnvVarsFromAST } from '../src/visitors/envVisitor.js';
 import { extractSymbolsAndDeps } from '../src/visitors/symbolVisitor.js';
+import { isGitHubUrl } from '../src/github.js';
+import { extractMultiLangEntities } from '../src/visitors/multiLangVisitor.js';
 import { parse } from '@babel/parser';
 // @ts-ignore
 import traverseDefault from '@babel/traverse';
@@ -146,5 +148,71 @@ describe('RepoPulse Scanner & Redactor', () => {
       expect(dep.evidence.startLine).toBeGreaterThan(0);
       expect(dep.evidence.confidence).toBe(1.0);
     }
+  });
+
+  it('validates GitHub repository URLs safely', () => {
+    expect(isGitHubUrl('https://github.com/monkey9-Cyber-cat-Spidy/repopulse')).toBe(true);
+    expect(isGitHubUrl('https://github.com/expressjs/express.git')).toBe(true);
+    expect(isGitHubUrl('F:\\GFG competition\\repopulse')).toBe(false);
+    expect(isGitHubUrl('https://github.com/owner/repo; rm -rf /')).toBe(false);
+  });
+
+  it('extracts routes, symbols, models, and env vars for Python, Go, Java, Rust, and PHP', () => {
+    const pyCode = [
+      'from fastapi import FastAPI',
+      'import os',
+      'class Order(BaseModel):',
+      '    id: int',
+      '@app.get("/api/orders")',
+      'async def list_orders():',
+      '    key = os.getenv("API_SECRET")',
+      '    return []'
+    ];
+    const pyRes = extractMultiLangEntities(pyCode.join('\n'), pyCode, 'main.py', '.py');
+    expect(pyRes.language).toBe('PYTHON');
+    expect(pyRes.routes.some((r) => r.httpMethod === 'GET' && r.fullPath === '/api/orders')).toBe(true);
+    expect(pyRes.models.some((m) => m.modelName === 'Order')).toBe(true);
+    expect(pyRes.symbols.some((s) => s.name === 'list_orders')).toBe(true);
+    expect(pyRes.envVars.some((e) => e.name === 'API_SECRET')).toBe(true);
+
+    const goCode = [
+      'import "github.com/gin-gonic/gin"',
+      'type User struct { Name string }',
+      'func GetUsers(c *gin.Context) {}',
+      'r.POST("/users", GetUsers)'
+    ];
+    const goRes = extractMultiLangEntities(goCode.join('\n'), goCode, 'main.go', '.go');
+    expect(goRes.language).toBe('GO');
+    expect(goRes.routes.some((r) => r.httpMethod === 'POST' && r.fullPath === '/users')).toBe(true);
+    expect(goRes.symbols.some((s) => s.name === 'User' && s.kind === 'CLASS')).toBe(true);
+
+    const javaCode = [
+      'import org.springframework.web.bind.annotation.*;',
+      'public class OrderController {',
+      '@GetMapping("/orders")',
+      'public void list() {}'
+    ];
+    const javaRes = extractMultiLangEntities(javaCode.join('\n'), javaCode, 'OrderController.java', '.java');
+    expect(javaRes.language).toBe('JAVA');
+    expect(javaRes.routes.some((r) => r.httpMethod === 'GET' && r.fullPath === '/orders')).toBe(true);
+
+    const rustCode = [
+      'use actix_web::get;',
+      'pub struct Item { id: i32 }',
+      '#[get("/items")]',
+      'pub async fn get_items() {}'
+    ];
+    const rsRes = extractMultiLangEntities(rustCode.join('\n'), rustCode, 'src/main.rs', '.rs');
+    expect(rsRes.language).toBe('RUST');
+    expect(rsRes.routes.some((r) => r.httpMethod === 'GET' && r.fullPath === '/items')).toBe(true);
+
+    const phpCode = [
+      'use Illuminate\\Support\\Facades\\Route;',
+      "Route::get('/health', function () {});",
+      'class HealthController {}'
+    ];
+    const phpRes = extractMultiLangEntities(phpCode.join('\n'), phpCode, 'routes/web.php', '.php');
+    expect(phpRes.language).toBe('PHP');
+    expect(phpRes.routes.some((r) => r.httpMethod === 'GET' && r.fullPath === '/health')).toBe(true);
   });
 });

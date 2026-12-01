@@ -415,10 +415,10 @@
         <div class="radar-icon"></div>
         <div class="brand-title">RepoPulse</div>
       </a>
-      <div class="repo-switcher" title="Enter any local repository path and click Switch">
+      <div class="repo-switcher" title="Enter a local path or https://github.com/owner/repo and click Switch">
         <span class="dot"></span>
-        <input type="text" id="repoPathInput" value="shopledger-master" placeholder="Enter repo path..." />
-        <button class="btn-ghost" style="padding: 0.15rem 0.45rem; font-size: 0.68rem;" onclick="switchTargetRepo()">Switch</button>
+        <input type="text" id="repoPathInput" value="shopledger-master" placeholder="Local path or https://github.com/owner/repo" />
+        <button class="btn-ghost" id="switchRepoBtn" style="padding: 0.15rem 0.45rem; font-size: 0.68rem;" onclick="switchTargetRepo()">Switch</button>
       </div>
     </div>
 
@@ -685,17 +685,23 @@
     async function switchTargetRepo() {
       const repoPath = document.getElementById('repoPathInput').value.trim();
       if (!repoPath) return;
-      const res = await fetch('/api/repo', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ repoPath })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        alert(data.error || 'Failed to switch repository');
-        return;
+      const btn = document.getElementById('switchRepoBtn');
+      if (btn) { btn.innerText = 'Cloning...'; btn.disabled = true; }
+      try {
+        const res = await fetch('/api/repo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ repoPath })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.error || 'Failed to switch repository');
+          return;
+        }
+        await initApp();
+      } finally {
+        if (btn) { btn.innerText = 'Switch'; btn.disabled = false; }
       }
-      await initApp();
     }
 
     async function switchLevel(level) {

@@ -91,7 +91,19 @@ export interface DiscoveredDependency {
 export interface FileScanSummary {
   filePath: string;
   relativePath: string;
-  language: 'JAVASCRIPT' | 'TYPESCRIPT' | 'JSX' | 'TSX' | 'JSON' | 'MARKDOWN' | 'UNKNOWN';
+  language:
+    | 'JAVASCRIPT'
+    | 'TYPESCRIPT'
+    | 'JSX'
+    | 'TSX'
+    | 'PYTHON'
+    | 'GO'
+    | 'JAVA'
+    | 'RUST'
+    | 'PHP'
+    | 'JSON'
+    | 'MARKDOWN'
+    | 'UNKNOWN';
   loc: number;
   sizeBytes: number;
   sha256Hash: string;

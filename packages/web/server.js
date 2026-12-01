@@ -2,7 +2,7 @@ import express from 'express';
 import * as path from 'node:path';
 import * as fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { scanRepository } from '@repopulse/scanner';
+import { scanRepository, isGitHubUrl } from '@repopulse/scanner';
 import { buildC4Graph, exportToReactFlow } from '@repopulse/graph';
 import {
   extractClaimsFromMarkdown,
@@ -27,7 +27,7 @@ let cachedTruth = null;
 function getOrComputeScan() {
   if (!cachedScan) {
     cachedScan = scanRepository(currentTargetRepo);
-    const docPath = path.join(currentTargetRepo, 'README.md');
+    const docPath = path.join(cachedScan.rootPath, 'README.md');
     const docContent = fs.existsSync(docPath) ? fs.readFileSync(docPath, 'utf8') : '';
     const claims = extractClaimsFromMarkdown(docContent, 'README.md');
     const { verifiedClaims, undocumentedFindings } = verifyClaimsAgainstAST(claims, cachedScan);
@@ -175,15 +175,26 @@ app.post('/api/rescan', (req, res) => {
 app.post('/api/repo', (req, res) => {
   const { repoPath } = req.body || {};
   if (!repoPath) return res.status(400).json({ error: 'repoPath required' });
-  const resolved = path.resolve(repoPath);
-  if (!fs.existsSync(resolved)) {
-    return res.status(404).json({ error: `Path does not exist: ${resolved}` });
+
+  const trimmed = String(repoPath).trim();
+  if (!isGitHubUrl(trimmed)) {
+    const resolved = path.resolve(trimmed);
+    if (!fs.existsSync(resolved)) {
+      return res.status(404).json({ error: `Path does not exist: ${resolved}` });
+    }
+    currentTargetRepo = resolved;
+  } else {
+    currentTargetRepo = trimmed;
   }
-  currentTargetRepo = resolved;
-  cachedScan = null;
-  cachedTruth = null;
-  const { scan, truth } = getOrComputeScan();
-  res.json({ success: true, repositoryName: scan.repositoryName, totalFiles: scan.totalFiles, truthScore: truth.truthScore });
+
+  try {
+    cachedScan = null;
+    cachedTruth = null;
+    const { scan, truth } = getOrComputeScan();
+    res.json({ success: true, repositoryName: scan.repositoryName, totalFiles: scan.totalFiles, truthScore: truth.truthScore });
+  } catch (err) {
+    res.status(500).json({ error: `Failed to clone or scan repository: ${err.message}` });
+  }
 });
 
 app.get('/api/ask', (req, res) => {
