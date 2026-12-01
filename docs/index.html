@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <style>
     :root {
       --bg-base: #090d16;
@@ -188,6 +189,18 @@
       padding: 0.75rem 0.85rem; font-family: var(--font-mono); font-size: 0.73rem; color: #7dd3fc;
       white-space: pre-wrap; max-height: 185px; overflow: auto;
     }
+    .ai-output-box {
+      background: #060911; border: 1px solid var(--border-subtle); border-radius: 8px;
+      padding: 0.85rem 1rem; font-family: var(--font-sans); font-size: 0.78rem; color: #e2e8f0;
+      max-height: 260px; overflow-y: auto; line-height: 1.55;
+    }
+    .ai-output-box h1, .ai-output-box h2, .ai-output-box h3 { font-size: 0.86rem; color: #ffffff; margin: 0.6rem 0 0.3rem; }
+    .ai-output-box p { margin: 0.35rem 0; }
+    .ai-output-box ul, .ai-output-box ol { margin: 0.35rem 0 0.35rem 1.2rem; }
+    .ai-output-box li { margin: 0.2rem 0; }
+    .ai-output-box strong { color: #ffffff; }
+    .ai-output-box code { font-size: 0.72rem; }
+    .ai-output-box pre { background: #0d1424; padding: 0.5rem; border-radius: 6px; overflow-x: auto; margin: 0.4rem 0; }
 
     /* Feature Grid */
     .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.25rem; }
@@ -360,7 +373,7 @@
                 <input type="text" id="demoAiQ" placeholder="Ask about routes, risks, or tests..." style="flex:1; background:#090d16; border:1px solid var(--border-subtle); border-radius:6px; padding:0.42rem 0.6rem; color:var(--text-main); font-size:0.74rem; outline:none;" />
                 <button class="btn-primary" style="padding:0.42rem 0.85rem; font-size:0.74rem;" onclick="runDemoGroq()">Analyze</button>
               </div>
-              <div class="code-box" id="demoAiOut" style="display:none; color:var(--text-main); font-family:var(--font-sans);"></div>
+              <div class="ai-output-box" id="demoAiOut" style="display:none;"></div>
             </div>
           </div>
         </div>
@@ -690,28 +703,43 @@ node packages/web/server.js</div>
 
     async function runDemoGroq() {
       const key = document.getElementById('demoGroqKey').value.trim();
-      const q = document.getElementById('demoAiQ').value.trim() || 'Summarize the architecture and highest-risk modules.';
+      const q = document.getElementById('demoAiQ').value.trim() || 'Summarize the architecture, routes, and highest-risk modules.';
       const out = document.getElementById('demoAiOut');
       out.style.display = 'block';
+      const renderMd = (mdText) => {
+        if (window.marked) {
+          marked.setOptions({ gfm: true, breaks: true });
+          out.innerHTML = marked.parse(mdText);
+        } else {
+          out.textContent = mdText;
+        }
+      };
+
       if (!key) {
-        out.innerText = `[Grounded AST Analysis — ${activeData.name}]\n• Scope: ${activeData.meta}\n• Core Nodes: ${activeData.nodes.map(n => n.id).join(', ')}\n• Recommendation: Add characterization tests to ${activeData.nodes[0]?.id || 'entrypoint'} before refactoring.`;
+        renderMd(`**Grounded AST Analysis — ${activeData.name}**\n- **Scope:** ${activeData.meta}\n- **Core Nodes:** ${activeData.nodes.map(n => `\`${n.id}\``).join(', ')}\n- **Recommendation:** Add characterization tests to \`${activeData.nodes[0]?.id || 'entrypoint'}\` before refactoring.`);
         return;
       }
-      out.innerText = 'Querying Groq (openai/gpt-oss-120b)...';
-      const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'openai/gpt-oss-120b',
-          temperature: 0.1,
-          messages: [
-            { role: 'system', content: 'You are RepoPulse AI Analyzer. Only cite nodes and snippets from the provided AST summary.' },
-            { role: 'user', content: `Repo: ${activeData.name}\nMeta: ${activeData.meta}\nNodes: ${JSON.stringify(activeData.nodes.map(n => ({ id: n.id, kind: n.kind, meta: n.meta })))}\nQuestion: ${q}` }
-          ]
-        })
-      });
-      const data = await resp.json();
-      out.innerText = data?.choices?.[0]?.message?.content || data?.error?.message || 'Groq request failed.';
+      out.innerHTML = '<span style="color:var(--text-muted);">Querying Groq (<code>openai/gpt-oss-120b</code>)...</span>';
+      try {
+        const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'openai/gpt-oss-120b',
+            temperature: 0.1,
+            max_tokens: 800,
+            messages: [
+              { role: 'system', content: 'You are RepoPulse AI Analyzer. Answer concisely using clean Markdown bullets. Only cite file paths, routes, and code visible in the provided AST context; never dump raw JSON.' },
+              { role: 'user', content: `Repo: ${activeData.name}\nMeta: ${activeData.meta}\nFiles & Excerpts:\n${activeData.nodes.map(n => `### ${n.id} (${n.kind}, ${n.meta})\n\`\`\`\n${n.code}\n\`\`\``).join('\n')}\n\nQuestion: ${q}` }
+            ]
+          })
+        });
+        const data = await resp.json();
+        const answer = data?.choices?.[0]?.message?.content || data?.error?.message || 'Groq request failed.';
+        renderMd(answer);
+      } catch (err) {
+        renderMd(`**Error:** ${err.message}`);
+      }
     }
 
     function exportLiveResults(format) {

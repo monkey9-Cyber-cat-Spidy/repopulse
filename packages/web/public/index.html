@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <style>
     :root {
       --bg-base: #070b12;
@@ -1130,7 +1131,12 @@
           return;
         }
         badge.innerText = `${data.provider} · ${data.model}`;
-        body.innerText = data.answer;
+        if (window.marked) {
+          marked.setOptions({ gfm: true, breaks: true });
+          body.innerHTML = marked.parse(data.answer || '');
+        } else {
+          body.innerText = data.answer;
+        }
       } finally {
         if (btn) { btn.innerText = 'Analyze'; btn.disabled = false; }
       }
