@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RepoPulse — Living Architecture Cartographer & Truth Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #060911;
+      --bg-surface: #0d1424;
+      --bg-card: #131d31;
+      --border-subtle: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --cyan: #38bdf8;
+      --cyan-bg: rgba(56, 189, 248, 0.12);
+      --emerald: #34d399;
+      --emerald-bg: rgba(52, 211, 153, 0.12);
+      --purple: #c084fc;
+      --purple-bg: rgba(192, 132, 252, 0.12);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.12);
+      --rose: #f43f5e;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'Fira Code', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Nav */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(6, 9, 17, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.85rem 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .brand { display: flex; align-items: center; gap: 0.65rem; font-weight: 800; font-size: 1.15rem; text-decoration: none; color: inherit; }
+    .radar-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      background: var(--cyan); box-shadow: 0 0 14px var(--cyan);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.5; }
+    }
+    .nav-links { display: flex; align-items: center; gap: 1.5rem; font-size: 0.88rem; }
+    .nav-links a { color: var(--text-muted); text-decoration: none; font-weight: 500; transition: color 0.15s; }
+    .nav-links a:hover { color: var(--cyan); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, var(--cyan));
+      color: #060911; border: none; padding: 0.6rem 1.2rem;
+      border-radius: 8px; font-weight: 700; font-size: 0.88rem;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.45rem;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.3); transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 0 26px rgba(56, 189, 248, 0.5); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-subtle);
+      color: var(--text-main); padding: 0.6rem 1.15rem; border-radius: 8px;
+      font-weight: 600; font-size: 0.88rem; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 0.45rem; transition: border-color 0.15s;
+    }
+    .btn-ghost:hover { border-color: var(--cyan); }
+
+    /* Hero */
+    .hero {
+      max-width: 1180px; margin: 0 auto; padding: 4.5rem 2rem 3rem; text-align: center;
+      background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.12), transparent 60%);
+    }
+    .pill-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: var(--cyan-bg); border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--cyan); padding: 0.3rem 0.9rem; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.4px; margin-bottom: 1.5rem;
+    }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 800; letter-spacing: -1.2px;
+      line-height: 1.12; margin-bottom: 1.15rem;
+      background: linear-gradient(135deg, #ffffff 45%, var(--cyan) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      max-width: 720px; margin: 0 auto 2rem; color: var(--text-muted); font-size: 1.1rem;
+    }
+    .hero-ctas { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 3rem; }
+
+    .metrics-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem; max-width: 980px; margin: 0 auto;
+    }
+    .metric-card {
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: 12px; padding: 1.1rem; text-align: left;
+    }
+    .metric-card .val { font-size: 1.45rem; font-weight: 800; font-family: var(--font-mono); color: var(--cyan); }
+    .metric-card .lbl { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+    /* Interactive Demo Section */
+    .section { max-width: 1240px; margin: 0 auto; padding: 3.5rem 2rem; }
+    .section-head { text-align: center; margin-bottom: 2rem; }
+    .section-head h2 { font-size: 2rem; font-weight: 800; letter-spacing: -0.6px; margin-bottom: 0.5rem; }
+    .section-head p { color: var(--text-muted); max-width: 650px; margin: 0 auto; }
+
+    .demo-shell {
+      background: var(--bg-surface); border: 1px solid var(--border-strong);
+      border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .demo-topbar {
+      background: rgba(0, 0, 0, 0.35); border-bottom: 1px solid var(--border-subtle);
+      padding: 0.8rem 1.2rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;
+    }
+    .demo-presets { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .preset-btn {
+      background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-muted);
+      padding: 0.35rem 0.75rem; border-radius: 6px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+    }
+    .preset-btn.active { background: var(--cyan-bg); color: var(--cyan); border-color: var(--cyan); }
+
+    .gh-live-bar { display: flex; gap: 0.45rem; align-items: center; flex: 1; max-width: 460px; }
+    .gh-live-bar input {
+      flex: 1; background: #060911; border: 1px solid var(--border-subtle); border-radius: 6px;
+      padding: 0.4rem 0.7rem; color: var(--text-main); font-family: var(--font-mono); font-size: 0.74rem; outline: none;
+    }
+    .gh-live-bar input:focus { border-color: var(--cyan); }
+
+    .demo-grid { display: grid; grid-template-columns: 1fr 400px; min-height: 540px; }
+    @media (max-width: 960px) { .demo-grid { grid-template-columns: 1fr; } }
+
+    .demo-canvas {
+      position: relative; background-color: #070b12;
+      background-image: radial-gradient(#1e293b 1px, transparent 1px);
+      background-size: 24px 24px; overflow: auto; min-height: 520px;
+    }
+    svg.demo-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+    @keyframes edgeFlow { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+    .edge-anim { stroke-dasharray: 6 6; animation: edgeFlow 1.3s linear infinite; }
+
+    .demo-node {
+      position: absolute; width: 215px; background: var(--bg-card); border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--cyan); border-radius: 10px; padding: 0.7rem 0.85rem; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4); transition: border-color 0.15s, transform 0.15s;
+    }
+    .demo-node:hover, .demo-node.selected { border-color: var(--cyan); transform: translateY(-2px); box-shadow: 0 0 18px rgba(56, 189, 248, 0.25); }
+    .demo-node .k { font-size: 0.6rem; font-weight: 700; color: var(--cyan); text-transform: uppercase; }
+    .demo-node .t { font-size: 0.82rem; font-weight: 600; margin: 0.2rem 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .demo-node .m { font-size: 0.68rem; color: var(--text-dim); font-family: var(--font-mono); }
+
+    .demo-sidebar {
+      border-left: 1px solid var(--border-subtle); background: var(--bg-surface);
+      padding: 1.1rem; display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; max-height: 540px;
+    }
+    .truth-box {
+      background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px;
+      padding: 0.9rem; display: flex; align-items: center; gap: 1rem;
+    }
+    .truth-score-num { font-size: 1.8rem; font-weight: 800; font-family: var(--font-mono); color: var(--cyan); }
+    .code-box {
+      background: #05080f; border: 1px solid var(--border-subtle); border-radius: 8px;
+      padding: 0.75rem; font-family: var(--font-mono); font-size: 0.72rem; color: #7dd3fc;
+      white-space: pre-wrap; max-height: 190px; overflow: auto;
+    }
+
+    /* Feature Grid */
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
+    .feature-card {
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: 12px; padding: 1.35rem;
+    }
+    .feature-card h3 { font-size: 1.02rem; margin-bottom: 0.45rem; color: var(--text-main); }
+    .feature-card p { font-size: 0.86rem; color: var(--text-muted); }
+
+    footer {
+      border-top: 1px solid var(--border-subtle); padding: 2rem; text-align: center;
+      color: var(--text-dim); font-size: 0.82rem;
+    }
+    footer a { color: var(--cyan); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="#" class="brand">
+      <span class="radar-dot"></span>
+      <span>RepoPulse</span>
+    </a>
+    <div class="nav-links">
+      <a href="#demo">Live Demo</a>
+      <a href="#capabilities">Capabilities</a>
+      <a href="#cli">CLI & MCP</a>
+      <a href="https://github.com/monkey9-Cyber-cat-Spidy/repopulse/tree/main/evidence-pack" target="_blank">Evidence Pack</a>
+      <a href="https://github.com/monkey9-Cyber-cat-Spidy/repopulse" target="_blank" class="btn-primary">GitHub Repo</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="pill-badge">GeeksforGeeks × OpenAI "Build with Codex" · Evidence Before Intelligence</div>
+    <h1>Understand any codebase<br />before you change it.</h1>
+    <p>
+      RepoPulse is a deterministic Architecture Cartographer, Documentation Truth Engine, and MCP Server.
+      It extracts AST facts across 6 languages, maps living C4 graphs, detects README drift, and pairs with Groq AI—without hallucinating a single line.
+    </p>
+    <div class="hero-ctas">
+      <a href="#demo" class="btn-primary">⚡ Try Interactive Demo</a>
+      <a href="https://github.com/monkey9-Cyber-cat-Spidy/repopulse" target="_blank" class="btn-ghost">★ View Source on GitHub</a>
+    </div>
+
+    <div class="metrics-strip">
+      <div class="metric-card">
+        <div class="val">117 ms</div>
+        <div class="lbl">ShopLedger v0.8.4 full AST + C4 scan (2,315 LOC)</div>
+      </div>
+      <div class="metric-card">
+        <div class="val">3.85 s</div>
+        <div class="lbl">Local-SEO-Pro scan (352 files · 92,513 LOC · 1,016 routes)</div>
+      </div>
+      <div class="metric-card">
+        <div class="val">6 Langs</div>
+        <div class="lbl">JS/TS, Python, Go, Java, Rust, PHP + Prisma</div>
+      </div>
+      <div class="metric-card">
+        <div class="val">0 Tokens</div>
+        <div class="lbl">Deterministic AST + Graphology before AI reasoning</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Live Demo -->
+  <section class="section" id="demo">
+    <div class="section-head">
+      <h2>Interactive Architecture & Groq AI Sandbox</h2>
+      <p>Explore pre-scanned benchmarks or paste any public GitHub repository URL to inspect its live structure and run Groq AI analysis directly in your browser.</p>
+    </div>
+
+    <div class="demo-shell">
+      <div class="demo-topbar">
+        <div class="demo-presets">
+          <button class="preset-btn active" onclick="loadPreset('shopledger', this)">ShopLedger (JS/Express)</button>
+          <button class="preset-btn" onclick="loadPreset('localseo', this)">Local-SEO-Pro (92k LOC)</button>
+          <button class="preset-btn" onclick="loadPreset('fastapi', this)">FastAPI Service (Python)</button>
+        </div>
+
+        <div class="gh-live-bar">
+          <input type="text" id="ghUrlInput" placeholder="https://github.com/owner/repo" />
+          <button class="btn-primary" style="padding:0.4rem 0.85rem; font-size:0.76rem;" onclick="analyzePublicGitHub()">Analyze GitHub URL</button>
+        </div>
+      </div>
+
+      <div class="demo-grid">
+        <div class="demo-canvas" id="demoCanvas">
+          <svg class="demo-svg" id="demoSvg"></svg>
+          <div id="demoNodes"></div>
+        </div>
+
+        <div class="demo-sidebar">
+          <div class="truth-box">
+            <div class="truth-score-num" id="demoTruthScore">39%</div>
+            <div style="font-size:0.75rem; color:var(--text-muted);">
+              <div><strong id="demoRepoTitle" style="color:var(--text-main);">shopledger-master</strong></div>
+              <div id="demoTruthMeta">5 Verified · 16 Undocumented Routes</div>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:0.7rem; text-transform:uppercase; color:var(--text-dim); font-weight:700; margin-bottom:0.35rem;">Evidence Inspector</div>
+            <div class="code-box" id="demoEvidenceBox">Click any node on the canvas to inspect verified AST evidence.</div>
+          </div>
+
+          <div>
+            <div style="font-size:0.7rem; text-transform:uppercase; color:var(--text-dim); font-weight:700; margin-bottom:0.35rem;">Groq AI Analyzer (llama-3.3-70b-versatile)</div>
+            <div style="display:flex; flex-direction:column; gap:0.45rem;">
+              <input type="password" id="demoGroqKey" placeholder="Paste GROQ_API_KEY (gsk_...) for live AI" style="background:#060911; border:1px solid var(--border-subtle); border-radius:6px; padding:0.4rem 0.6rem; color:var(--text-main); font-size:0.74rem; outline:none;" />
+              <div style="display:flex; gap:0.4rem;">
+                <input type="text" id="demoAiQ" placeholder="Ask about routes, risks, or tests..." style="flex:1; background:#060911; border:1px solid var(--border-subtle); border-radius:6px; padding:0.4rem 0.6rem; color:var(--text-main); font-size:0.74rem; outline:none;" />
+                <button class="btn-primary" style="padding:0.4rem 0.8rem; font-size:0.74rem;" onclick="runDemoGroq()">Ask Groq</button>
+              </div>
+              <div class="code-box" id="demoAiOut" style="display:none; color:var(--text-main); font-family:var(--font-sans);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="capabilities">
+    <div class="section-head">
+      <h2>Built for Real Engineering Teams & AI Agents</h2>
+      <p>Every layer enforces strict security and zero-hallucination verification.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <h3>1. Multi-Language Static AST</h3>
+        <p>Parses JavaScript, TypeScript, Prisma, Python, Go, Java, Rust, and PHP without ever executing untrusted repository code.</p>
+      </div>
+      <div class="feature-card">
+        <h3>2. Documentation Truth Engine</h3>
+        <p>Audits README claims against discovered AST facts, flagging verified, outdated, contradicted, and undocumented endpoints.</p>
+      </div>
+      <div class="feature-card">
+        <h3>3. Native MCP Server</h3>
+        <p>Exposes 6 grounded tools (`repopulse_scan`, `repopulse_query_symbol`, `repopulse_verify_claims`, etc.) directly to Codex & Antigravity.</p>
+      </div>
+      <div class="feature-card">
+        <h3>4. Groq AI + Secret Scrubbing</h3>
+        <p>Scrubs AWS, Stripe, GitHub, and JWT secrets deterministically before sending grounded AST summaries to Groq LLMs.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="cli">
+    <div class="section-head">
+      <h2>Run Locally in 30 Seconds</h2>
+    </div>
+    <div class="code-box" style="max-width:780px; margin:0 auto; font-size:0.82rem; padding:1.25rem;">git clone https://github.com/monkey9-Cyber-cat-Spidy/repopulse.git
+cd repopulse && npm install && npm run build
+
+# Scan any local folder OR public GitHub URL
+node packages/cli/dist/index.js scan https://github.com/expressjs/express
+
+# Audit README.md truth score
+node packages/cli/dist/index.js verify . -d README.md
+
+# Launch the full interactive Web Explorer
+node packages/web/server.js</div>
+  </section>
+
+  <footer>
+    Built by <a href="https://github.com/monkey9-Cyber-cat-Spidy" target="_blank">Manikanta</a> for the GeeksforGeeks × OpenAI "Build with Codex" Challenge ·
+    <a href="https://github.com/monkey9-Cyber-cat-Spidy/repopulse" target="_blank">GitHub Repository</a>
+  </footer>
+
+  <script>
+    const PRESETS = {
+      shopledger: {
+        name: 'shopledger-master',
+        truthScore: '39%',
+        meta: '20 files · 2,315 LOC · 22 routes · 5 Verified · 16 Undocumented',
+        nodes: [
+          { id: 'server.js', kind: 'ROUTE', x: 180, y: 30, meta: '41 LOC · Entrypoint', code: "app.use('/api/orders', ordersRouter);\napp.get('/api/orders/:id/invoice', renderInvoice);" },
+          { id: 'routes/orders.js', kind: 'ROUTE', x: 40, y: 165, meta: '130 LOC · 5 Routes', code: "router.post('/orders', createOrder);\nrouter.post('/orders/:id/cancel', cancelOrder);" },
+          { id: 'routes/customers.js', kind: 'ROUTE', x: 320, y: 165, meta: '43 LOC · Khata API', code: "router.post('/customers/:id/settle', settleKhata);" },
+          { id: 'lib/invoice.js', kind: 'COMPONENT', x: 40, y: 310, meta: '125 LOC · GST Engine', code: "// Ticket 1 Fix: Delegated to pricing.computeTotals()\nconst totals = pricing.computeTotals(order.items, order.coupon);" },
+          { id: 'lib/ledger.js', kind: 'COMPONENT', x: 320, y: 310, meta: '88 LOC · Khata Math', code: "// Ticket 2 Fix: Enforced Number(amount)\nbalance += Number(settlement.amount);" }
+        ],
+        edges: [
+          ['server.js', 'routes/orders.js'],
+          ['server.js', 'routes/customers.js'],
+          ['routes/orders.js', 'lib/invoice.js'],
+          ['routes/customers.js', 'lib/ledger.js']
+        ]
+      },
+      localseo: {
+        name: 'Local-SEO-Pro (Production)',
+        truthScore: '14%',
+        meta: '352 files · 92,513 LOC · 1,016 routes · 18 Env Vars',
+        nodes: [
+          { id: 'server/server.js', kind: 'ROUTE', x: 180, y: 30, meta: 'Entrypoint · Express', code: "app.use('/api/google', googleRoutes);\napp.use('/api/reports', reportRoutes);" },
+          { id: 'server/google-routes.js', kind: 'ROUTE', x: 40, y: 175, meta: 'OAuth & GBP APIs', code: "router.get('/locations', requireAuth, listLocations);" },
+          { id: 'server/report-routes.js', kind: 'ROUTE', x: 320, y: 175, meta: 'PDF & Audit Reports', code: "router.post('/audit/run', runSiteAudit);" },
+          { id: 'server/site-audit.js', kind: 'COMPONENT', x: 180, y: 320, meta: 'Crawler & Scoring', code: "export async function runSiteAudit(url) { ... }" }
+        ],
+        edges: [
+          ['server/server.js', 'server/google-routes.js'],
+          ['server/server.js', 'server/report-routes.js'],
+          ['server/report-routes.js', 'server/site-audit.js']
+        ]
+      },
+      fastapi: {
+        name: 'orders-microservice (Python)',
+        truthScore: '82%',
+        meta: '14 files · 1,420 LOC · PYTHON · FastAPI + Pydantic',
+        nodes: [
+          { id: 'main.py', kind: 'ROUTE', x: 180, y: 30, meta: 'FastAPI Entrypoint', code: '@app.get("/api/orders")\nasync def list_orders():\n    return service.fetch_all()' },
+          { id: 'models/order.py', kind: 'MODEL', x: 40, y: 185, meta: 'Pydantic BaseModel', code: 'class Order(BaseModel):\n    id: int\n    total: float' },
+          { id: 'services/billing.py', kind: 'COMPONENT', x: 320, y: 185, meta: 'Python · os.getenv', code: 'STRIPE_KEY = os.getenv("STRIPE_SECRET")' }
+        ],
+        edges: [
+          ['main.py', 'models/order.py'],
+          ['main.py', 'services/billing.py']
+        ]
+      }
+    };
+
+    let activeData = PRESETS.shopledger;
+
+    function loadPreset(key, btn) {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      activeData = PRESETS[key];
+      renderDemo();
+    }
+
+    function renderDemo() {
+      document.getElementById('demoRepoTitle').innerText = activeData.name;
+      document.getElementById('demoTruthScore').innerText = activeData.truthScore;
+      document.getElementById('demoTruthMeta').innerText = activeData.meta;
+
+      const nodesDiv = document.getElementById('demoNodes');
+      const svg = document.getElementById('demoSvg');
+      nodesDiv.innerHTML = '';
+      svg.innerHTML = '';
+
+      const posMap = new Map();
+      activeData.nodes.forEach(n => {
+        posMap.set(n.id, n);
+        const el = document.createElement('div');
+        el.className = 'demo-node';
+        el.style.left = n.x + 'px';
+        el.style.top = n.y + 'px';
+        el.innerHTML = `<div class="k">${n.kind}</div><div class="t">${n.id}</div><div class="m">${n.meta}</div>`;
+        el.onclick = () => {
+          document.querySelectorAll('.demo-node').forEach(x => x.classList.remove('selected'));
+          el.classList.add('selected');
+          document.getElementById('demoEvidenceBox').innerText = `// File: ${n.id}\n${n.code}`;
+        };
+        nodesDiv.appendChild(el);
+      });
+
+      activeData.edges.forEach(([sId, tId]) => {
+        const s = posMap.get(sId), t = posMap.get(tId);
+        if (!s || !t) return;
+        const x1 = s.x + 107, y1 = s.y + 82;
+        const x2 = t.x + 107, y2 = t.y;
+        const dStr = `M ${x1} ${y1} C ${x1} ${y1 + 40}, ${x2} ${y2 - 40}, ${x2} ${y2}`;
+        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        p.setAttribute('d', dStr);
+        p.setAttribute('fill', 'none');
+        p.setAttribute('stroke', '#38bdf8');
+        p.setAttribute('stroke-width', '1.8');
+        p.setAttribute('class', 'edge-anim');
+        svg.appendChild(p);
+
+        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        dot.setAttribute('r', '3');
+        dot.setAttribute('fill', '#38bdf8');
+        const anim = document.createElementNS('http://www.w3.org/2000/svg', 'animateMotion');
+        anim.setAttribute('dur', '1.8s');
+        anim.setAttribute('repeatCount', 'indefinite');
+        anim.setAttribute('path', dStr);
+        dot.appendChild(anim);
+        svg.appendChild(dot);
+      });
+    }
+
+    async function analyzePublicGitHub() {
+      const url = document.getElementById('ghUrlInput').value.trim();
+      const match = url.match(/github\.com\/([^/]+)\/([^/]+?)(?:\.git)?\/?$/i);
+      if (!match) { alert('Enter a valid public GitHub URL like https://github.com/owner/repo'); return; }
+      const [, owner, repo] = match;
+      document.getElementById('demoEvidenceBox').innerText = `Fetching ${owner}/${repo} tree from GitHub API...`;
+      const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`);
+      if (!res.ok) { alert('Could not fetch public GitHub repo (check URL or rate limit).'); return; }
+      const info = await res.json();
+      const treeRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees/${info.default_branch}?recursive=1`);
+      const tree = await treeRes.json();
+      const codeFiles = (tree.tree || []).filter(f => /\.(js|ts|py|go|java|rs|php)$/i.test(f.path)).slice(0, 8);
+
+      activeData = {
+        name: `${owner}/${repo}`,
+        truthScore: 'LIVE',
+        meta: `${info.language || 'Multi-Lang'} · ★ ${info.stargazers_count} · ${codeFiles.length}+ source files`,
+        nodes: codeFiles.map((f, i) => ({
+          id: f.path,
+          kind: i === 0 ? 'SYSTEM' : 'COMPONENT',
+          x: (i % 2) * 260 + 40,
+          y: Math.floor(i / 2) * 115 + 30,
+          meta: `${f.size || 0} bytes`,
+          code: `// Live GitHub file: https://github.com/${owner}/${repo}/blob/${info.default_branch}/${f.path}`
+        })),
+        edges: codeFiles.slice(1).map(f => [codeFiles[0].path, f.path])
+      };
+      renderDemo();
+    }
+
+    async function runDemoGroq() {
+      const key = document.getElementById('demoGroqKey').value.trim();
+      const q = document.getElementById('demoAiQ').value.trim() || 'Summarize the architecture and highest-risk modules.';
+      const out = document.getElementById('demoAiOut');
+      out.style.display = 'block';
+      if (!key) {
+        out.innerText = `[Deterministic AST Brief for ${activeData.name}]\n• ${activeData.meta}\n• Core nodes: ${activeData.nodes.map(n => n.id).join(', ')}\n\nEnter a GROQ_API_KEY (gsk_...) above to run live llama-3.3-70b-versatile analysis!`;
+        return;
+      }
+      out.innerText = 'Querying Groq (llama-3.3-70b-versatile)...';
+      const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'llama-3.3-70b-versatile',
+          temperature: 0.1,
+          messages: [
+            { role: 'system', content: 'You are RepoPulse AI Analyzer. Only cite nodes and snippets from the provided AST summary.' },
+            { role: 'user', content: `Repo: ${activeData.name}\nMeta: ${activeData.meta}\nNodes: ${JSON.stringify(activeData.nodes)}\nQuestion: ${q}` }
+          ]
+        })
+      });
+      const data = await resp.json();
+      out.innerText = data?.choices?.[0]?.message?.content || data?.error?.message || 'Groq request failed.';
+    }
+
+    window.onload = renderDemo;
+  </script>
+</body>
+</html>

@@ -8,7 +8,8 @@ import {
   extractClaimsFromMarkdown,
   verifyClaimsAgainstAST,
   computeTruthScore,
-  generateCharacterizationTest
+  generateCharacterizationTest,
+  analyzeWithGroq
 } from '@repopulse/truth-engine';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -240,6 +241,22 @@ app.get('/api/ask', (req, res) => {
   }
 
   res.json({ query: q, totalMatches: matches.length, matches: matches.slice(0, 15) });
+});
+
+app.post('/api/ai-analyze', async (req, res) => {
+  try {
+    const { question, apiKey, model } = req.body || {};
+    const { scan, truth } = getOrComputeScan();
+    const result = await analyzeWithGroq(scan, {
+      question,
+      apiKey,
+      model,
+      truthReport: truth
+    });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 app.listen(PORT, () => {

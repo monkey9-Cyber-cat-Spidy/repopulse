@@ -577,15 +577,30 @@
         <div class="routes-list" id="routesListContainer"></div>
       </div>
 
-      <!-- Tab 4: Ask Your Repo (Grounded Q&A) -->
+      <!-- Tab 4: Ask Your Repo (Grounded Q&A + Groq AI Analyzer) -->
       <div class="tab-content" id="tab-ask">
-        <div class="section-title">Grounded Codebase Query (Zero Hallucination)</div>
+        <div class="section-title">1. Deterministic AST Query (0 Tokens)</div>
         <div class="ask-bar">
           <input type="text" id="askInput" placeholder="e.g. gst, settle, invoice, PORT..." onkeydown="if(event.key==='Enter') runAskQuery()" />
           <button class="btn-primary" onclick="runAskQuery()">Ask</button>
         </div>
         <div id="askResults" class="claims-list">
-          <div class="empty-state">Search any symbol, endpoint, or config key to get verifiable file + line evidence.</div>
+          <div class="empty-state" style="padding:1rem;">Search any symbol, endpoint, or config key to get verifiable file + line evidence.</div>
+        </div>
+
+        <div class="section-title" style="margin-top:0.5rem;">2. Groq AI Architecture Analyzer (Grounded)</div>
+        <div style="display:flex; flex-direction:column; gap:0.5rem;">
+          <input type="password" id="groqKeyInput" placeholder="Optional GROQ_API_KEY (gsk_...) or uses server env" style="background:rgba(0,0,0,0.35); border:1px solid var(--border-subtle); border-radius:6px; padding:0.4rem 0.65rem; color:var(--text-main); font-size:0.74rem; outline:none;" />
+          <div class="ask-bar">
+            <input type="text" id="aiQuestionInput" placeholder="Ask an architectural question or leave blank for full audit..." onkeydown="if(event.key==='Enter') runGroqAnalysis()" />
+            <button class="btn-primary" id="groqAnalyzeBtn" onclick="runGroqAnalysis()">Analyze</button>
+          </div>
+          <div id="aiAnalysisOutput" class="code-viewer-container" style="display:none;">
+            <div class="code-viewer-header">
+              <span id="aiProviderBadge">GROQ · llama-3.3-70b-versatile</span>
+            </div>
+            <div class="code-viewer-content" id="aiAnswerBody" style="white-space:pre-wrap; color:var(--text-main); font-family:var(--font-sans); font-size:0.76rem; max-height:320px;"></div>
+          </div>
         </div>
       </div>
 
@@ -1088,6 +1103,35 @@
         .replace(/\s*\|\s*/g, ' — ')
         .replace(/\s+/g, ' ')
         .trim();
+    }
+
+    async function runGroqAnalysis() {
+      const btn = document.getElementById('groqAnalyzeBtn');
+      const outBox = document.getElementById('aiAnalysisOutput');
+      const badge = document.getElementById('aiProviderBadge');
+      const body = document.getElementById('aiAnswerBody');
+      const question = document.getElementById('aiQuestionInput').value.trim();
+      const apiKey = document.getElementById('groqKeyInput').value.trim();
+
+      if (btn) { btn.innerText = 'Analyzing...'; btn.disabled = true; }
+      try {
+        const res = await fetch('/api/ai-analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question, apiKey })
+        });
+        const data = await res.json();
+        outBox.style.display = 'block';
+        if (!res.ok) {
+          badge.innerText = 'ERROR';
+          body.innerText = data.error || 'Analysis failed';
+          return;
+        }
+        badge.innerText = `${data.provider} · ${data.model}`;
+        body.innerText = data.answer;
+      } finally {
+        if (btn) { btn.innerText = 'Analyze'; btn.disabled = false; }
+      }
     }
 
     window.onload = initApp;

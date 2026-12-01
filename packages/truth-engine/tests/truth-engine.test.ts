@@ -3,6 +3,7 @@ import { extractClaimsFromMarkdown } from '../src/claim-extractor.js';
 import { verifyClaimsAgainstAST } from '../src/verifier.js';
 import { computeTruthScore } from '../src/scorer.js';
 import { generateCharacterizationTest } from '../src/test-generator.js';
+import { analyzeWithGroq } from '../src/ai-analyzer.js';
 import type { RepositoryScanResult } from '@repopulse/scanner';
 
 describe('RepoPulse Documentation Truth Engine', () => {
@@ -220,5 +221,33 @@ describe('RepoPulse Documentation Truth Engine', () => {
     expect(fnPlan.targetEntity).toBe('calculateTax');
     expect(fnPlan.framework).toBe('JEST');
     expect(fnPlan.testCode).toContain('calculateTax');
+  });
+
+  it('produces grounded deterministic fallback when GROQ_API_KEY is absent', async () => {
+    const prevKey = process.env.GROQ_API_KEY;
+    delete process.env.GROQ_API_KEY;
+
+    const mockScan: RepositoryScanResult = {
+      scanId: 'ai-test',
+      repositoryName: 'demo-repo',
+      rootPath: '/demo',
+      scannedAt: new Date().toISOString(),
+      totalFiles: 3,
+      totalLOC: 120,
+      entrypoints: ['main.py'],
+      files: new Map(),
+      allRoutes: [],
+      allModels: [],
+      allEnvVars: [],
+      allDependencies: [],
+      durationMs: 12
+    };
+
+    const res = await analyzeWithGroq(mockScan, { question: 'Summarize architecture' });
+    expect(res.provider).toBe('DETERMINISTIC_FALLBACK');
+    expect(res.answer).toContain('demo-repo');
+    expect(res.groundedFacts.filesAnalyzed).toBe(3);
+
+    if (prevKey) process.env.GROQ_API_KEY = prevKey;
   });
 });
